@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+
+@theme inline {
+	--font-mono:
+		ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+	--color-canvas: var(--k-canvas);
+	--color-surface: var(--k-surface);
+	--color-surface-muted: var(--k-surface-muted);
+	--color-field: var(--k-field);
+	--color-line: var(--k-line);
+	--color-line-strong: var(--k-line-strong);
+	--color-ink: var(--k-ink);
+	--color-ink-muted: var(--k-ink-muted);
+	--color-ink-subtle: var(--k-ink-subtle);
+	--color-accent: var(--k-accent);
+	--color-accent-solid: var(--k-accent-solid);
+	--color-accent-solid-hover: var(--k-accent-solid-hover);
+	--color-danger: var(--k-danger);
+	--color-danger-solid: var(--k-danger-solid);
+	--color-danger-solid-hover: var(--k-danger-solid-hover);
+	--color-ok: var(--k-ok);
+	--color-scrim: var(--k-scrim);
+
+	--radius-panel: 0.75rem;
+	--radius-control: 0.5rem;
+	--radius-field: 0.375rem;
+
+	--text-badge: 0.6875rem;
+}
+
+:root {
+	--k-canvas: #f8fafc;
+	--k-surface: #ffffff;
+	--k-surface-muted: #f1f5f9;
+	--k-field: #ffffff;
+	--k-line: #e2e8f0;
+	--k-line-strong: #cbd5e1;
+	--k-ink: #0f172a;
+	--k-ink-muted: #475569;
+	--k-ink-subtle: #64748b;
+	--k-accent: #2563eb;
+	--k-accent-solid: #2563eb;
+	--k-accent-solid-hover: #1d4ed8;
+	--k-danger: #dc2626;
+	--k-danger-solid: #dc2626;
+	--k-danger-solid-hover: #b91c1c;
+	--k-ok: #15803d;
+	--k-scrim: rgb(15 23 42 / 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--k-canvas: #020617;
+		--k-surface: #0f172a;
+		--k-surface-muted: #1e293b;
+		--k-field: #020617;
+		--k-line: #1e293b;
+		--k-line-strong: #334155;
+		--k-ink: #f1f5f9;
+		--k-ink-muted: #94a3b8;
+		--k-ink-subtle: #94a3b8;
+		--k-accent: #60a5fa;
+		--k-danger: #f87171;
+		--k-ok: #4ade80;
+	}
+}
+
+html {
+	color-scheme: light dark;
+}
+
+body {
+	@apply bg-canvas text-ink antialiased;
+}
+
+@layer components {
+	.panel {
+		@apply rounded-panel border border-line bg-surface;
+	}
+
+	.field {
+		@apply rounded-field border border-line-strong bg-field px-3 py-1.5 text-sm text-ink outline-none;
+		@apply focus:border-accent-solid disabled:opacity-60 aria-invalid:border-danger-solid;
+	}
+
+	.divider-y {
+		@apply divide-y divide-line;
+	}
+}

@@ -1,0 +1,140 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { Badge, Button, ConfirmDestructive, EmptyState, SearchInput } from '$components';
+	import { deleteNamespace, listContexts, listSecrets } from '$remote';
+	import { formatBytes, isSystemNamespace } from '$utils';
+
+	const namespace = $derived(page.params.namespace!);
+
+	let filter = $state('');
+	let showNoise = $state(false);
+
+	const secrets = $derived(await listSecrets(namespace));
+	const noiseCount = $derived(secrets.filter((s) => s.noise).length);
+
+	const shown = $derived(
+		secrets
+			.filter((s) => showNoise || !s.noise)
+			.filter((s) => s.name.toLowerCase().includes(filter.trim().toLowerCase()))
+	);
+
+	const contexts = listContexts();
+	const context = $derived(
+		contexts.current?.contexts.find((c) => c.id === contexts.current?.activeId)
+	);
+
+	const deletable = $derived(!isSystemNamespace(namespace));
+
+	let confirming = $state(false);
+	let deleting = $state(false);
+	let deleteFailure = $state<string | null>(null);
+
+	async function remove() {
+		deleting = true;
+		deleteFailure = null;
+		try {
+			await deleteNamespace(namespace);
+			confirming = false;
+			await goto('/');
+		} catch (err) {
+			deleteFailure = err instanceof Error ? err.message : 'Could not delete the namespace.';
+		} finally {
+			deleting = false;
+		}
+	}
+</script>
+
+<div class="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+	<h1 class="font-mono text-xl font-semibold">{namespace}</h1>
+	<div class="flex items-center gap-2">
+		<SearchInput bind:value={filter} placeholder="Filter secrets…" label="Filter secrets" />
+		{#if deletable}
+			<Button
+				variant="secondary"
+				tone="danger"
+				onclick={() => {
+					deleteFailure = null;
+					confirming = true;
+				}}
+			>
+				Delete namespace
+			</Button>
+		{/if}
+	</div>
+</div>
+
+{#if noiseCount > 0}
+	<label class="mb-3 flex items-center gap-2 text-sm text-ink-muted">
+		<input type="checkbox" bind:checked={showNoise} class="accent-accent-solid" />
+		Show {noiseCount} machine-managed {noiseCount === 1 ? 'secret' : 'secrets'} (Helm releases, service-account
+		tokens)
+	</label>
+{/if}
+
+{#if shown.length === 0}
+	<EmptyState>No secrets to show.</EmptyState>
+{:else}
+	<ul
+		class="panel divide-line divide-y overflow-hidden"
+	>
+		{#each shown as secret (secret.name)}
+			<li>
+				<a
+					href="/ns/{namespace}/secrets/{secret.name}"
+					class="hover:bg-surface-muted flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 transition"
+				>
+					<div class="min-w-0">
+						<div class="flex items-center gap-2">
+							<span class="font-mono text-sm font-medium">{secret.name}</span>
+							{#if secret.readOnlyReason}
+								<Badge tone="amber">
+									{secret.readOnlyReason === 'immutable' ? 'immutable' : 'managed'}
+								</Badge>
+							{/if}
+						</div>
+						<p class="mt-0.5 truncate text-xs text-ink-subtle">
+							{secret.keys.length}
+							{secret.keys.length === 1 ? 'key' : 'keys'}
+							{#if secret.keys.length > 0}
+								· <span class="font-mono">{secret.keys.slice(0, 4).join(', ')}</span
+								>{#if secret.keys.length > 4}<span> +{secret.keys.length - 4} more</span>{/if}
+							{/if}
+						</p>
+					</div>
+					<div class="text-right text-xs text-ink-subtle">
+						<div class="font-mono">{secret.type}</div>
+						<div>{formatBytes(secret.totalBytes)}</div>
+					</div>
+				</a>
+			</li>
+		{/each}
+	</ul>
+{/if}
+
+{#if confirming}
+	<ConfirmDestructive
+		title="Delete namespace {namespace}?"
+		confirmText={namespace}
+		confirmLabel="Delete namespace"
+		{context}
+		busy={deleting}
+		failure={deleteFailure}
+		onconfirm={remove}
+		oncancel={() => !deleting && (confirming = false)}
+	>
+		{#snippet intro()}
+			Deleting from
+			<span class="font-semibold {context?.protected ? 'text-danger' : ''}">
+				{context?.env ?? 'the current cluster'}
+			</span>.
+		{/snippet}
+
+		<p class="text-sm">
+			This deletes the namespace and <strong>everything inside it</strong> - all
+			{secrets.length}
+			{secrets.length === 1 ? 'secret' : 'secrets'} shown here, plus every config map, deployment, service,
+			and persistent volume claim. It cannot be undone.
+		</p>
+	</ConfirmDestructive>
+{/if}
