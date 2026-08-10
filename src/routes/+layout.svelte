@@ -58,7 +58,7 @@
 
 		<div class="flex min-w-0 flex-1 flex-col">
 			<header class="border-line bg-surface border-b px-4 py-3">
-				<div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+				<div class="mx-auto flex max-w-[110rem] flex-wrap items-center justify-between gap-3">
 					<div class="flex items-center gap-2">
 						<button
 							type="button"
@@ -91,7 +91,7 @@
 				</div>
 			</header>
 
-			<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+			<main class="mx-auto w-full max-w-[110rem] flex-1 px-6 py-6">
 				<svelte:boundary>
 					{@render children()}
 
@@ -105,7 +105,7 @@
 
 	<footer class="border-line bg-surface sticky bottom-0 z-10 border-t px-4 py-3">
 		<div
-			class="text-ink-subtle mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+			class="text-ink-subtle mx-auto flex max-w-[110rem] flex-wrap items-center gap-x-2 gap-y-1 text-xs"
 		>
 			{#if active}
 				<span>

@@ -69,7 +69,8 @@
 	}
 </script>
 
-<div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+<div class="max-w-5xl">
+	<div class="mb-5 flex flex-wrap items-start justify-between gap-3">
 	<div>
 		<h1 class="font-mono text-xl font-semibold">{name}</h1>
 		<p class="mt-1 text-xs text-ink-subtle">
@@ -116,6 +117,7 @@
 	<SecretEditor bind:entries={draft} disabled={!editable} />
 
 	<ConsumerList {consumers} {namespace} secretName={name} {context} {dirty} />
+</div>
 </div>
 
 {#if confirming}
