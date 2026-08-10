@@ -53,6 +53,10 @@
 	let size = $state(untrack(() => pageSize));
 	let requestedPage = $state(1);
 
+	const sizeOptions = $derived(
+		[...new Set([...pageSizeOptions, size])].sort((a, b) => a - b)
+	);
+
 	const sortColumn = $derived(columns.find((c) => c.key === sortKey && c.sortValue));
 
 	function compare(a: SortValue, b: SortValue): number {
@@ -247,7 +251,7 @@
 					bind:value={size}
 					onchange={() => (requestedPage = 1)}
 					label="Rows per page"
-					options={pageSizeOptions.map((option) => ({ value: option, label: String(option) }))}
+					options={sizeOptions.map((option) => ({ value: option, label: String(option) }))}
 				/>
 			</label>
 		{/if}

@@ -69,7 +69,7 @@
 		try {
 			await deleteNamespace(namespace);
 			confirming = false;
-			await goto('/');
+			await goto('/namespaces');
 		} catch (err) {
 			deleteFailure = err instanceof Error ? err.message : 'Could not delete the namespace.';
 		} finally {

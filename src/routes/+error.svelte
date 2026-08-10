@@ -14,7 +14,7 @@
 
 		<div class="mt-5">
 			<Button variant="primary" tone="danger" size="lg" onclick={() => goto('/')}>
-				Back to namespaces
+				Back to dashboard
 			</Button>
 		</div>
 	</Alert>

@@ -18,6 +18,7 @@ export { default as SearchInput } from "./SearchInput/SearchInput.svelte";
 export { default as Select } from "./Select/Select.svelte";
 export { default as Sidebar } from "./Sidebar/Sidebar.svelte";
 export { default as Sparkline } from "./Sparkline/Sparkline.svelte";
+export { default as StatCard } from "./StatCard/StatCard.svelte";
 export { default as StatusTile } from "./StatusTile/StatusTile.svelte";
 export { default as ConfirmDestructive } from "./ConfirmDestructive/ConfirmDestructive.svelte";
 export { default as ConfirmDiff } from "./ConfirmDiff/ConfirmDiff.svelte";

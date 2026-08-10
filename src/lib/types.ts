@@ -371,6 +371,28 @@ export type DaemonSetDetail = DaemonSetInfo & {
   revisions: ControllerRevisionInfo[];
 };
 
+export type ClusterEvent = ResourceEvent & {
+  namespace: string;
+  objectKind: string;
+  objectName: string;
+  href: string | null;
+};
+
+export type HealthCount = {
+  healthy: number;
+  total: number;
+};
+
+export type ClusterOverview = {
+  nodes: HealthCount;
+  namespaces: number;
+  pods: { ready: number; notReady: number; failing: number; total: number };
+  deployments: HealthCount;
+  statefulSets: HealthCount;
+  daemonSets: HealthCount;
+  warnings: number;
+};
+
 export type WorkloadKind = "Deployment" | "StatefulSet" | "DaemonSet";
 
 export type SecretReference =

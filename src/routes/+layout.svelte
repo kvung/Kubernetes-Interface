@@ -26,7 +26,7 @@
 						? { label: 'Stateful Sets', href: '/statefulsets' }
 						: page.url.pathname.startsWith('/daemonsets')
 							? { label: 'Daemon Sets', href: '/daemonsets' }
-							: { label: 'Namespaces', href: '/' }
+							: { label: 'Namespaces', href: '/namespaces' }
 	);
 
 	const crumbs = $derived.by(() => {

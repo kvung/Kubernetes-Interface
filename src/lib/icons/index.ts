@@ -15,6 +15,8 @@ import Database from "@lucide/svelte/icons/database";
 import Eye from "@lucide/svelte/icons/eye";
 import EyeOff from "@lucide/svelte/icons/eye-off";
 import Layers from "@lucide/svelte/icons/layers";
+import LayoutDashboard from "@lucide/svelte/icons/layout-dashboard";
+import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 import Menu from "@lucide/svelte/icons/menu";
 import RefreshCw from "@lucide/svelte/icons/refresh-cw";
 import Server from "@lucide/svelte/icons/server";
@@ -38,10 +40,12 @@ export {
   Eye,
   EyeOff,
   Layers,
+  LayoutDashboard,
   Menu,
   RefreshCw,
   Search,
   Server,
   Trash2,
+  TriangleAlert,
   X,
 };

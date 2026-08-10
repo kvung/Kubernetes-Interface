@@ -1,4 +1,5 @@
 export { listContexts, setContext } from "./clusters.remote";
+export { clusterOverview, listClusterEvents } from "./cluster.remote";
 export {
   createNamespace,
   deleteNamespace,

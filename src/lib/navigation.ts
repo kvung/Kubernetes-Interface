@@ -1,4 +1,12 @@
-import { Box, Boxes, Cpu, Database, Layers, Server } from "$icons";
+import {
+  Box,
+  Boxes,
+  Cpu,
+  Database,
+  Layers,
+  LayoutDashboard,
+  Server,
+} from "$icons";
 import type { Component } from "svelte";
 
 export type NavItem = {
@@ -15,9 +23,18 @@ export type NavSection = {
 
 export const NAV_SECTIONS: NavSection[] = [
   {
+    title: "Overview",
+    items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard }],
+  },
+  {
     title: "Cluster",
     items: [
-      { label: "Namespaces", href: "/", icon: Boxes, matches: ["/ns"] },
+      {
+        label: "Namespaces",
+        href: "/namespaces",
+        icon: Boxes,
+        matches: ["/ns"],
+      },
       { label: "Nodes", href: "/nodes", icon: Server },
     ],
   },
