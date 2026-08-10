@@ -1,17 +1,45 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Badge, Button, ConfirmDestructive, EmptyState, SearchInput } from '$components';
-	import { deleteNamespace, listContexts, listSecrets } from '$remote';
-	import { formatBytes, isSystemNamespace } from '$utils';
+	import {
+		Badge,
+		Button,
+		ConfirmDestructive,
+		DataTable,
+		EmptyState,
+		SearchInput
+	} from '$components';
+	import type { TableColumn } from '$components';
+	import { deleteNamespace, listContexts, listPods, listSecrets } from '$remote';
+	import { formatAge, formatBytes, isSystemNamespace } from '$utils';
+	import type { PodInfo, StatusTone } from '$lib/types';
 
 	const namespace = $derived(page.params.namespace!);
 
 	let filter = $state('');
 	let showNoise = $state(false);
 
-	const secrets = $derived(await listSecrets(namespace));
+	const loaded = $derived(await Promise.all([listSecrets(namespace), listPods(namespace)]));
+	const secrets = $derived(loaded[0]);
+	const pods = $derived(loaded[1]);
+
 	const noiseCount = $derived(secrets.filter((s) => s.noise).length);
+
+	const BADGE_TONE: Record<StatusTone, 'green' | 'amber' | 'red' | 'neutral'> = {
+		ok: 'green',
+		warn: 'amber',
+		error: 'red',
+		neutral: 'neutral'
+	};
+
+	const podColumns: TableColumn<PodInfo>[] = [
+		{ key: 'name', label: 'Name', sortValue: (p) => p.name },
+		{ key: 'status', label: 'Status', sortValue: (p) => p.status },
+		{ key: 'ready', label: 'Ready', sortValue: (p) => p.totalContainers - p.readyCount },
+		{ key: 'restarts', label: 'Restarts', sortValue: (p) => p.restarts },
+		{ key: 'ip', label: 'IP', sortValue: (p) => p.podIP },
+		{ key: 'age', label: 'Age', sortValue: (p) => p.createdAt, align: 'right' }
+	];
 
 	const shown = $derived(
 		secrets
@@ -63,6 +91,55 @@
 		{/if}
 	</div>
 </div>
+
+<section class="mb-8">
+	<h2 class="mb-3 text-sm font-semibold">
+		Pods <span class="text-ink-subtle font-normal">({pods.length})</span>
+	</h2>
+
+	<DataTable
+		columns={podColumns}
+		rows={pods}
+		rowKey={(p) => p.name}
+		noun="pods"
+		search={(p) => `${p.name} ${p.status} ${p.podIP ?? ''} ${p.node ?? ''}`}
+		defaultSort={{ key: 'name' }}
+		pageSize={10}
+	>
+		{#snippet row(pod)}
+			<td class="px-4 py-2 font-mono">{pod.name}</td>
+			<td class="px-4 py-2">
+				<Badge tone={BADGE_TONE[pod.tone]}>{pod.status}</Badge>
+			</td>
+			<td class="px-4 py-2 tabular-nums">
+				<span class={pod.readyCount < pod.totalContainers ? 'text-danger font-semibold' : ''}>
+					{pod.readyCount}/{pod.totalContainers}
+				</span>
+			</td>
+			<td class="px-4 py-2 tabular-nums">
+				<span class={pod.restarts > 0 ? 'text-ink' : 'text-ink-subtle'}>{pod.restarts}</span>
+				{#if pod.lastRestartAt}
+					<span class="text-ink-subtle text-xs">({formatAge(pod.lastRestartAt)} ago)</span>
+				{/if}
+			</td>
+			<td class="text-ink-muted px-4 py-2 font-mono text-xs">{pod.podIP ?? '-'}</td>
+			<td
+				class="text-ink-muted px-4 py-2 text-right tabular-nums"
+				title={pod.createdAt?.toLocaleString() ?? ''}
+			>
+				{formatAge(pod.createdAt)}
+			</td>
+		{/snippet}
+
+		{#snippet empty()}
+			<EmptyState>No pods running in this namespace.</EmptyState>
+		{/snippet}
+	</DataTable>
+</section>
+
+<h2 class="mb-3 text-sm font-semibold">
+	Secrets <span class="text-ink-subtle font-normal">({secrets.length})</span>
+</h2>
 
 {#if noiseCount > 0}
 	<label class="mb-3 flex items-center gap-2 text-sm text-ink-muted">
