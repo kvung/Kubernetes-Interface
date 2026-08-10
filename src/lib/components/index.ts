@@ -5,6 +5,7 @@ export { default as Card } from "./Card/Card.svelte";
 export { default as EmptyState } from "./EmptyState/EmptyState.svelte";
 export { default as Modal } from "./Modal/Modal.svelte";
 export { default as SearchInput } from "./SearchInput/SearchInput.svelte";
+export { default as Sidebar } from "./Sidebar/Sidebar.svelte";
 export { default as ConfirmDestructive } from "./ConfirmDestructive/ConfirmDestructive.svelte";
 export { default as ConfirmDiff } from "./ConfirmDiff/ConfirmDiff.svelte";
 export { default as ConsumerList } from "./ConsumerList/ConsumerList.svelte";

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
-	import { ContextSwitcher } from '$components';
+	import { ContextSwitcher, Sidebar } from '$components';
+	import { Menu, X } from '$icons';
 	import { listContexts } from '$remote';
 
 	let { children } = $props();
@@ -10,6 +11,8 @@
 	const active = $derived(
 		contexts.current?.contexts.find((c) => c.id === contexts.current?.activeId)
 	);
+
+	let drawerOpen = $state(false);
 
 	const crumbs = $derived.by(() => {
 		const [, ns, namespace, , secret] = page.url.pathname.split('/');
@@ -32,33 +35,73 @@
 		</div>
 	{/if}
 
-	<header class="border-line bg-surface border-b px-4 py-3">
-		<div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-			<nav class="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
-				<a href="/" class="text-ink hover:text-accent font-semibold"> Namespaces </a>
-				{#each crumbs as crumb (crumb.href)}
-					<span class="text-ink-subtle" aria-hidden="true">/</span>
-					<a href={crumb.href} class="text-ink-muted hover:text-accent font-mono">
-						{crumb.label}
-					</a>
-				{/each}
-			</nav>
+	<div class="flex flex-1">
+		<aside class="border-line bg-surface hidden w-56 shrink-0 border-r md:block">
+			<div class="sticky top-0">
+				<Sidebar />
+			</div>
+		</aside>
 
-			{#if contexts.current}
-				<ContextSwitcher {...contexts.current} />
-			{/if}
+		{#if drawerOpen}
+			<div class="fixed inset-0 z-30 md:hidden">
+				<button
+					type="button"
+					class="bg-scrim absolute inset-0"
+					aria-label="Close navigation"
+					onclick={() => (drawerOpen = false)}
+				></button>
+				<aside class="border-line bg-surface absolute inset-y-0 left-0 w-56 border-r shadow-lg">
+					<Sidebar onnavigate={() => (drawerOpen = false)} />
+				</aside>
+			</div>
+		{/if}
+
+		<div class="flex min-w-0 flex-1 flex-col">
+			<header class="border-line bg-surface border-b px-4 py-3">
+				<div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+					<div class="flex items-center gap-2">
+						<button
+							type="button"
+							onclick={() => (drawerOpen = !drawerOpen)}
+							aria-label={drawerOpen ? 'Close navigation' : 'Open navigation'}
+							aria-expanded={drawerOpen}
+							class="text-ink-muted hover:bg-surface-muted hover:text-ink rounded p-1 transition md:hidden"
+						>
+							{#if drawerOpen}
+								<X size={18} aria-hidden="true" />
+							{:else}
+								<Menu size={18} aria-hidden="true" />
+							{/if}
+						</button>
+
+						<nav class="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
+							<a href="/" class="text-ink hover:text-accent font-semibold">Namespaces</a>
+							{#each crumbs as crumb (crumb.href)}
+								<span class="text-ink-subtle" aria-hidden="true">/</span>
+								<a href={crumb.href} class="text-ink-muted hover:text-accent font-mono">
+									{crumb.label}
+								</a>
+							{/each}
+						</nav>
+					</div>
+
+					{#if contexts.current}
+						<ContextSwitcher {...contexts.current} />
+					{/if}
+				</div>
+			</header>
+
+			<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+				<svelte:boundary>
+					{@render children()}
+
+					{#snippet pending()}
+						<p class="text-ink-subtle py-12 text-center text-sm">Loading…</p>
+					{/snippet}
+				</svelte:boundary>
+			</main>
 		</div>
-	</header>
-
-	<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-		<svelte:boundary>
-			{@render children()}
-
-			{#snippet pending()}
-				<p class="text-ink-subtle py-12 text-center text-sm">Loading…</p>
-			{/snippet}
-		</svelte:boundary>
-	</main>
+	</div>
 
 	<footer class="border-line bg-surface sticky bottom-0 z-10 border-t px-4 py-3">
 		<div
