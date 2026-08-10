@@ -4,7 +4,7 @@ export {
   deleteNamespace,
   listNamespaces,
 } from "./namespaces.remote";
-export { listPods } from "./pods.remote";
+export { getPod, listPodEvents, listPods } from "./pods.remote";
 export { getSecret, listSecrets, saveSecret } from "./secrets.remote";
 export {
   findConsumers,

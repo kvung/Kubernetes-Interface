@@ -68,6 +68,68 @@ export type PodInfo = {
   podIP: string | null;
 };
 
+export type ContainerInfo = {
+  name: string;
+  image: string;
+  isInit: boolean;
+  ready: boolean;
+  started: boolean;
+  restarts: number;
+  state: string;
+  stateDetail: string | null;
+  tone: StatusTone;
+  startedAt: Date | null;
+  lastTerminated: {
+    reason: string;
+    exitCode: number | null;
+    finishedAt: Date | null;
+  } | null;
+  ports: string[];
+  requests: Record<string, string>;
+  limits: Record<string, string>;
+};
+
+export type PodCondition = {
+  type: string;
+  status: string;
+  reason: string | null;
+  message: string | null;
+};
+
+export type TolerationInfo = {
+  id: string;
+  key: string | null;
+  value: string | null;
+  operator: string | null;
+  effect: string | null;
+  seconds: number | null;
+};
+
+export type PodDetail = PodInfo & {
+  hostIP: string | null;
+  qosClass: string | null;
+  serviceAccount: string | null;
+  restartPolicy: string | null;
+  startTime: Date | null;
+  owner: { kind: string; name: string } | null;
+  labels: Record<string, string>;
+  annotations: Record<string, string>;
+  containers: ContainerInfo[];
+  conditions: PodCondition[];
+  tolerations: TolerationInfo[];
+};
+
+export type PodEvent = {
+  id: string;
+  type: string;
+  reason: string;
+  message: string;
+  count: number;
+  firstAt: Date | null;
+  lastAt: Date | null;
+  source: string;
+};
+
 export type WorkloadKind = "Deployment" | "StatefulSet" | "DaemonSet";
 
 export type SecretReference =

@@ -14,13 +14,29 @@
 
 	let drawerOpen = $state(false);
 
-	const crumbs = $derived.by(() => {
-		const [, ns, namespace, , secret] = page.url.pathname.split('/');
-		if (ns !== 'ns' || !namespace) return [];
+	const root = $derived(
+		page.url.pathname.startsWith('/pods')
+			? { label: 'Pods', href: '/pods' }
+			: { label: 'Namespaces', href: '/' }
+	);
 
-		const trail = [{ label: decodeURIComponent(namespace), href: `/ns/${namespace}` }];
-		if (secret) trail.push({ label: decodeURIComponent(secret), href: page.url.pathname });
-		return trail;
+	const crumbs = $derived.by(() => {
+		const [, section, first, third, fourth] = page.url.pathname.split('/');
+
+		if (section === 'ns' && first) {
+			const trail = [{ label: decodeURIComponent(first), href: `/ns/${first}` }];
+			if (fourth) trail.push({ label: decodeURIComponent(fourth), href: page.url.pathname });
+			return trail;
+		}
+
+		if (section === 'pods' && first) {
+			return [
+				{ label: decodeURIComponent(first), href: `/ns/${first}` },
+				{ label: decodeURIComponent(third ?? ''), href: page.url.pathname }
+			];
+		}
+
+		return [];
 	});
 </script>
 
@@ -75,7 +91,7 @@
 						</button>
 
 						<nav class="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
-							<a href="/" class="text-ink hover:text-accent font-semibold">Namespaces</a>
+							<a href={root.href} class="text-ink hover:text-accent font-semibold">{root.label}</a>
 							{#each crumbs as crumb (crumb.href)}
 								<span class="text-ink-subtle" aria-hidden="true">/</span>
 								<a href={crumb.href} class="text-ink-muted hover:text-accent font-mono">

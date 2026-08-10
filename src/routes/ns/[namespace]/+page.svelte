@@ -107,7 +107,11 @@
 		pageSize={10}
 	>
 		{#snippet row(pod)}
-			<td class="px-4 py-2 font-mono">{pod.name}</td>
+			<td class="px-4 py-2">
+				<a href="/pods/{namespace}/{pod.name}" class="hover:text-accent font-mono font-medium">
+					{pod.name}
+				</a>
+			</td>
 			<td class="px-4 py-2">
 				<Badge tone={BADGE_TONE[pod.tone]}>{pod.status}</Badge>
 			</td>

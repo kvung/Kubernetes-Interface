@@ -1,6 +1,17 @@
-import type { V1Pod } from "@kubernetes/client-node";
+import type {
+  V1Container,
+  V1ContainerState,
+  V1Pod,
+} from "@kubernetes/client-node";
 import { activeClients, callK8s } from "./kube";
-import type { PodInfo, StatusTone } from "$lib/types";
+import type {
+  ContainerInfo,
+  PodDetail,
+  PodEvent,
+  PodInfo,
+  StatusTone,
+} from "$lib/types";
+
 
 const TERMINAL_PHASES = new Set(["Succeeded", "Failed"]);
 
@@ -165,6 +176,152 @@ function summarise(pod: V1Pod): PodInfo {
     node: spec?.nodeName ?? null,
     podIP: status?.podIP ?? null,
   };
+}
+
+function describeState(
+  state: V1ContainerState | undefined,
+): { state: string; detail: string | null; tone: StatusTone } {
+  if (state?.running) return { state: "Running", detail: null, tone: "ok" };
+
+  if (state?.waiting) {
+    const reason = state.waiting.reason ?? "Waiting";
+    return {
+      state: reason,
+      detail: state.waiting.message ?? null,
+      tone: ERROR_STATUSES.has(reason) ? "error" : "warn",
+    };
+  }
+
+  if (state?.terminated) {
+    const reason = state.terminated.reason ?? `ExitCode:${state.terminated.exitCode}`;
+    return {
+      state: reason,
+      detail: state.terminated.message ?? null,
+      tone: state.terminated.exitCode === 0 ? "neutral" : "error",
+    };
+  }
+
+  return { state: "Unknown", detail: null, tone: "neutral" };
+}
+
+function quantities(map: Record<string, string> | undefined): Record<string, string> {
+  return map ? { ...map } : {};
+}
+
+function describeContainers(pod: V1Pod): ContainerInfo[] {
+  const statuses = new Map(
+    [
+      ...(pod.status?.initContainerStatuses ?? []),
+      ...(pod.status?.containerStatuses ?? []),
+    ].map((cs) => [cs.name, cs]),
+  );
+
+  const build = (spec: V1Container, isInit: boolean): ContainerInfo => {
+    const cs = statuses.get(spec.name);
+    const described = describeState(cs?.state);
+    const terminated = cs?.lastState?.terminated;
+
+    return {
+      name: spec.name,
+      image: spec.image ?? "(unknown)",
+      isInit,
+      ready: cs?.ready ?? false,
+      started: cs?.started ?? false,
+      restarts: cs?.restartCount ?? 0,
+      state: described.state,
+      stateDetail: described.detail,
+      tone: described.tone,
+      startedAt: cs?.state?.running?.startedAt
+        ? new Date(cs.state.running.startedAt)
+        : null,
+      lastTerminated: terminated
+        ? {
+            reason: terminated.reason ?? `ExitCode:${terminated.exitCode}`,
+            exitCode: terminated.exitCode ?? null,
+            finishedAt: terminated.finishedAt ? new Date(terminated.finishedAt) : null,
+          }
+        : null,
+      ports: (spec.ports ?? []).map((p) =>
+        [p.containerPort, p.protocol].filter(Boolean).join("/"),
+      ),
+      requests: quantities(spec.resources?.requests),
+      limits: quantities(spec.resources?.limits),
+    };
+  };
+
+  return [
+    ...(pod.spec?.initContainers ?? []).map((c) => build(c, true)),
+    ...(pod.spec?.containers ?? []).map((c) => build(c, false)),
+  ];
+}
+
+export async function getPod(namespace: string, name: string): Promise<PodDetail> {
+  const { core, ref } = activeClients();
+
+  const pod = await callK8s(ref, `read pod ${name}`, () =>
+    core.readNamespacedPod({ namespace, name }),
+  );
+
+  const owner = (pod.metadata?.ownerReferences ?? []).find((o) => o.controller);
+
+  return {
+    ...summarise(pod),
+    hostIP: pod.status?.hostIP ?? null,
+    qosClass: pod.status?.qosClass ?? null,
+    serviceAccount: pod.spec?.serviceAccountName ?? null,
+    restartPolicy: pod.spec?.restartPolicy ?? null,
+    startTime: pod.status?.startTime ? new Date(pod.status.startTime) : null,
+    owner: owner ? { kind: owner.kind, name: owner.name } : null,
+    labels: pod.metadata?.labels ?? {},
+    annotations: pod.metadata?.annotations ?? {},
+    containers: describeContainers(pod),
+    conditions: (pod.status?.conditions ?? []).map((c) => ({
+      type: c.type,
+      status: c.status,
+      reason: c.reason ?? null,
+      message: c.message ?? null,
+    })),
+    tolerations: (pod.spec?.tolerations ?? []).map((t, i) => ({
+      id: `${t.key ?? "*"}-${t.effect ?? "*"}-${i}`,
+      key: t.key ?? null,
+      value: t.value ?? null,
+      operator: t.operator ?? null,
+      effect: t.effect ?? null,
+      seconds: t.tolerationSeconds ?? null,
+    })),
+  };
+}
+
+export async function listPodEvents(
+  namespace: string,
+  name: string,
+): Promise<PodEvent[]> {
+  const { core, ref } = activeClients();
+
+  const res = await callK8s(ref, `list events for pod ${name}`, () =>
+    core.listNamespacedEvent({
+      namespace,
+      fieldSelector: `involvedObject.name=${name},involvedObject.kind=Pod`,
+    }),
+  );
+
+  return res.items
+    .map((e): PodEvent => {
+      const last = e.lastTimestamp ?? e.eventTime ?? e.firstTimestamp;
+      const first = e.firstTimestamp ?? e.eventTime ?? e.lastTimestamp;
+
+      return {
+        id: e.metadata?.uid ?? `${e.reason}-${e.metadata?.name}`,
+        type: e.type ?? "Normal",
+        reason: e.reason ?? "-",
+        message: e.message ?? "",
+        count: e.count ?? 1,
+        firstAt: first ? new Date(first) : null,
+        lastAt: last ? new Date(last) : null,
+        source: e.source?.component ?? e.reportingComponent ?? "-",
+      };
+    })
+    .sort((a, b) => (b.lastAt?.getTime() ?? 0) - (a.lastAt?.getTime() ?? 0));
 }
 
 export async function listPods(namespace?: string): Promise<PodInfo[]> {

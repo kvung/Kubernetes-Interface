@@ -115,7 +115,12 @@
 	{/snippet}
 
 	{#snippet row(pod)}
-		<td class="px-4 py-2 font-mono">{pod.name}</td>
+		<td class="px-4 py-2">
+			<a
+				href="/pods/{pod.namespace}/{pod.name}"
+				class="hover:text-accent font-mono font-medium">{pod.name}</a
+			>
+		</td>
 		<td class="px-4 py-2">
 			<a href="/ns/{pod.namespace}" class="hover:text-accent font-mono">{pod.namespace}</a>
 		</td>
