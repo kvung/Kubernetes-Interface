@@ -15,10 +15,7 @@
 		})
 	);
 
-	const secretQuery = $derived(queries.secret);
-	const consumersQuery = $derived(queries.consumers);
-
-	const data = $derived({ secret: await secretQuery, consumers: await consumersQuery });
+	const data = $derived({ secret: await queries.secret, consumers: await queries.consumers });
 
 	const secret = $derived(data.secret);
 	const consumers = $derived(data.consumers);

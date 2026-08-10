@@ -23,10 +23,7 @@
 		startQueries({ secrets: listSecrets(namespace), pods: listPods(namespace) })
 	);
 
-	const secretsQuery = $derived(queries.secrets);
-	const podsQuery = $derived(queries.pods);
-
-	const data = $derived({ secrets: await secretsQuery, pods: await podsQuery });
+	const data = $derived({ secrets: await queries.secrets, pods: await queries.pods });
 
 	const secrets = $derived(data.secrets);
 	const pods = $derived(data.pods);
