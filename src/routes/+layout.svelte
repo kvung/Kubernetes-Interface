@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
-	import { ContextSwitcher, Sidebar } from '$components';
+	import { Breadcrumb, ContextSwitcher, Sidebar } from '$components';
 	import { Menu, X } from '$icons';
 	import { listContexts } from '$remote';
 
@@ -90,15 +90,9 @@
 							{/if}
 						</button>
 
-						<nav class="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
-							<a href={root.href} class="text-ink hover:text-accent font-semibold">{root.label}</a>
-							{#each crumbs as crumb (crumb.href)}
-								<span class="text-ink-subtle" aria-hidden="true">/</span>
-								<a href={crumb.href} class="text-ink-muted hover:text-accent font-mono">
-									{crumb.label}
-								</a>
-							{/each}
-						</nav>
+						<a href="/" class="text-ink hover:text-accent text-sm font-semibold">
+							Kubernetes Interface
+						</a>
 					</div>
 
 					{#if contexts.current}
@@ -108,6 +102,8 @@
 			</header>
 
 			<main class="mx-auto w-full max-w-[110rem] flex-1 px-6 py-6">
+				<Breadcrumb {root} {crumbs} />
+
 				<svelte:boundary>
 					{@render children()}
 

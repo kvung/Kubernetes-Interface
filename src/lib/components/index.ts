@@ -1,5 +1,7 @@
 export { default as Alert } from "./Alert/Alert.svelte";
 export { default as Badge } from "./Badge/Badge.svelte";
+export { default as Breadcrumb } from "./Breadcrumb/Breadcrumb.svelte";
+export type { Crumb } from "./Breadcrumb/types";
 export { default as Button } from "./Button/Button.svelte";
 export { default as Card } from "./Card/Card.svelte";
 export { default as DataTable } from "./DataTable/DataTable.svelte";
