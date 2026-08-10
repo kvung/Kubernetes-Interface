@@ -119,7 +119,7 @@
 			{#if set.images.length === 0}
 				<span class="text-ink-subtle text-xs">-</span>
 			{:else}
-				<div class="max-w-[22rem] space-y-0.5">
+				<div class="max-w-88 space-y-0.5">
 					{#each set.images as image (image)}
 						<div class="text-ink-muted truncate font-mono text-xs" title={image}>{image}</div>
 					{/each}
