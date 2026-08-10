@@ -4,11 +4,11 @@
 	import Button from '$components/Button';
 	import Card from '$components/Card';
 	import EmptyState from '$components/EmptyState';
-	import Modal from '$components/Modal';
 	import RolloutStatus from '$components/RolloutStatus';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { restartWorkload } from '$remote';
 	import type { Consumer, ContextRef, SecretReference } from '$lib/types';
+	import RestartConsumersModal from './RestartConsumersModal.svelte';
 
 	type Props = {
 		consumers: Consumer[];
@@ -25,8 +25,6 @@
 
 	let failure = $state<string | null>(null);
 	let pendingConfirm = $state<Consumer[] | null>(null);
-
-	const tone = $derived(context?.protected ? ('danger' as const) : ('neutral' as const));
 
 	const idOf = (c: { kind: string; name: string }) => `${c.kind}/${c.name}`;
 
@@ -148,30 +146,11 @@
 
 {#if pendingConfirm}
 	{@const targets = pendingConfirm}
-	<Modal
-		title={targets.length === 1
-			? `Restart ${targets[0].name}?`
-			: `Restart ${targets.length} workloads?`}
-		onclose={() => (pendingConfirm = null)}
-	>
-		{#snippet subtitle()}
-			This triggers a rolling restart in <span class="font-mono">{namespace}</span> on
-			<span class="font-semibold {context?.protected ? 'text-danger' : ''}">
-				{context?.env ?? 'the current cluster'}
-			</span>. Pods will be replaced with new ones that pick up the current secret values.
-		{/snippet}
-
-		<ul class="space-y-1">
-			{#each targets as target (idOf(target))}
-				<li class="font-mono text-xs text-ink-muted">
-					{target.kind}/{target.name}
-				</li>
-			{/each}
-		</ul>
-
-		{#snippet footer()}
-			<Button size="lg" onclick={() => (pendingConfirm = null)}>Cancel</Button>
-			<Button variant="primary" {tone} size="lg" onclick={() => restart(targets)}>Restart</Button>
-		{/snippet}
-	</Modal>
+	<RestartConsumersModal
+		{targets}
+		{namespace}
+		{context}
+		onconfirm={() => restart(targets)}
+		oncancel={() => (pendingConfirm = null)}
+	/>
 {/if}

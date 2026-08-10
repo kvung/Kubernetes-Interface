@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { Alert, Badge, Button, DataTable, EmptyState, Modal } from '$components';
+	import { Badge, Button, DataTable, EmptyState } from '$components';
 	import type { TableColumn } from '$components';
 	import { createNamespace, listContexts, listNamespaces } from '$remote';
 	import { formatAge } from '$utils';
 	import type { NamespaceInfo } from '$lib/types';
+	import CreateNamespaceModal from './CreateNamespaceModal.svelte';
 
 	const columns: TableColumn<NamespaceInfo>[] = [
 		{ key: 'name', label: 'Name', sortValue: (ns) => ns.name },
@@ -21,35 +22,17 @@
 	const context = $derived(
 		contexts.current?.contexts.find((c) => c.id === contexts.current?.activeId)
 	);
-	const tone = $derived(context?.protected ? ('danger' as const) : ('neutral' as const));
 
 	let creating = $state(false);
-	let newName = $state('');
 	let busy = $state(false);
 	let failure = $state<string | null>(null);
 
-	const NAME_PATTERN = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/;
-
-	const nameError = $derived.by(() => {
-		const name = newName.trim();
-		if (!name) return null;
-		if (name.length > 63) return 'Namespace names are at most 63 characters.';
-		if (!NAME_PATTERN.test(name))
-			return 'Use lowercase letters, digits and dashes, starting and ending with a letter or digit.';
-		if (namespaces.some((ns) => ns.name === name)) return 'That namespace already exists.';
-		return null;
-	});
-
 	function openCreate() {
-		newName = '';
 		failure = null;
 		creating = true;
 	}
 
-	async function create() {
-		const name = newName.trim();
-		if (!name || nameError) return;
-
+	async function create(name: string) {
 		busy = true;
 		failure = null;
 		try {
@@ -117,48 +100,12 @@
 </DataTable>
 
 {#if creating}
-	<Modal title="New namespace" dismissible={!busy} onclose={() => !busy && (creating = false)}>
-		{#snippet subtitle()}
-			Created in
-			<span class="font-semibold {context?.protected ? 'text-danger' : ''}">
-				{context?.env ?? 'the current cluster'}
-			</span>.
-		{/snippet}
-
-		<label class="block">
-			<span class="text-ink-muted text-sm">Name</span>
-			<input
-				bind:value={newName}
-				onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), create())}
-				disabled={busy}
-				placeholder="my-namespace"
-				autocomplete="off"
-				autocapitalize="off"
-				spellcheck="false"
-				aria-label="Namespace name"
-				aria-invalid={nameError ? 'true' : undefined}
-				class="field mt-1.5 w-full font-mono"
-			/>
-		</label>
-		{#if nameError}
-			<p class="text-danger mt-1.5 text-xs">{nameError}</p>
-		{/if}
-
-		{#if failure}
-			<div class="mt-4"><Alert>{failure}</Alert></div>
-		{/if}
-
-		{#snippet footer()}
-			<Button size="lg" onclick={() => (creating = false)} disabled={busy}>Cancel</Button>
-			<Button
-				variant="primary"
-				{tone}
-				size="lg"
-				onclick={create}
-				disabled={busy || !newName.trim() || !!nameError}
-			>
-				{busy ? 'Creating…' : 'Create'}
-			</Button>
-		{/snippet}
-	</Modal>
+	<CreateNamespaceModal
+		existingNames={namespaces.map((ns) => ns.name)}
+		{context}
+		{busy}
+		{failure}
+		onconfirm={create}
+		oncancel={() => (creating = false)}
+	/>
 {/if}

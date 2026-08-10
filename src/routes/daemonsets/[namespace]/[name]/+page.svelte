@@ -8,11 +8,12 @@
 		DataTable,
 		EmptyState,
 		LogViewer,
-		Modal,
 		WorkloadMetrics
 	} from '$components';
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
+	import RestartModal from './RestartModal.svelte';
+	import RollbackModal from './RollbackModal.svelte';
 	import {
 		getDaemonSet,
 		listContexts,
@@ -76,7 +77,6 @@
 	const context = $derived(
 		contexts.current?.contexts.find((c) => c.id === contexts.current?.activeId)
 	);
-	const tone = $derived(context?.protected ? ('danger' as const) : ('neutral' as const));
 
 	const BADGE_TONE: Record<StatusTone, 'green' | 'amber' | 'red' | 'neutral'> = {
 		ok: 'green',
@@ -544,7 +544,7 @@
 						<Badge tone="green">current</Badge>
 					{/if}
 				</td>
-				<td class="text-ink-muted max-w-[22rem] px-4 py-2">
+				<td class="text-ink-muted max-w-88 px-4 py-2">
 					{#if revision.images.length === 0}
 						<span class="text-ink-subtle text-xs">-</span>
 					{:else}
@@ -617,91 +617,31 @@
 {/if}
 
 {#if confirmRestart}
-	<Modal
-		title="Restart {name}?"
-		dismissible={!busy}
-		onclose={() => !busy && (confirmRestart = false)}
-	>
-		{#snippet subtitle()}
-			Rolling restart in <span class="font-mono">{namespace}</span> on
-			<span class="font-semibold {context?.protected ? 'text-danger' : ''}">
-				{context?.env ?? 'the current cluster'}
-			</span>.
-		{/snippet}
-
-		<p class="text-sm">
-			The pod on each of the {set.desired} matching {set.desired === 1 ? 'node' : 'nodes'} is replaced,
-			at most {set.maxUnavailable ?? '1'} at a time.
-		</p>
-
-		{#if set.hostNetwork}
-			<div class="mt-3">
-				<Alert tone="amber">
-					This daemon set uses the host network. Restarting briefly interrupts whatever it
-					provides on each node — for networking or storage agents that can affect workloads
-					running there.
-				</Alert>
-			</div>
-		{/if}
-
-		{#snippet footer()}
-			<Button size="lg" onclick={() => (confirmRestart = false)} disabled={busy}>Cancel</Button>
-			<Button variant="primary" {tone} size="lg" onclick={restart} disabled={busy}>
-				{busy ? 'Restarting…' : 'Restart'}
-			</Button>
-		{/snippet}
-	</Modal>
+	<RestartModal
+		{namespace}
+		{name}
+		desired={set.desired}
+		maxUnavailable={set.maxUnavailable}
+		hostNetwork={set.hostNetwork}
+		{context}
+		{busy}
+		onconfirm={restart}
+		oncancel={() => (confirmRestart = false)}
+	/>
 {/if}
 
 {#if pendingRollback}
 	{@const target = pendingRollback}
-	<Modal
-		title="Roll back to revision #{target.revision}?"
-		dismissible={!busy}
-		onclose={() => !busy && (pendingRollback = null)}
-	>
-		{#snippet subtitle()}
-			Changing <span class="font-mono">{name}</span> in
-			<span class="font-mono">{namespace}</span>
-			on
-			<span class="font-semibold {context?.protected ? 'text-danger' : ''}">
-				{context?.env ?? 'the current cluster'}
-			</span>.
-		{/snippet}
-
-		{#snippet notice()}
-			{#if context?.protected}
-				<Alert flush>This is {context.env}, a protected environment.</Alert>
-			{/if}
-		{/snippet}
-
-		<dl class="divide-line divide-y text-sm">
-			<div class="grid gap-x-4 py-2 sm:grid-cols-[8rem_1fr]">
-				<dt class="text-ink-subtle">From</dt>
-				<dd class="font-mono break-all">{set.images.join(', ') || '-'}</dd>
-			</div>
-			<div class="grid gap-x-4 py-2 sm:grid-cols-[8rem_1fr]">
-				<dt class="text-ink-subtle">To</dt>
-				<dd class="font-mono break-all">{target.images.join(', ') || '-'}</dd>
-			</div>
-		</dl>
-
-		<p class="text-ink-muted mt-3 text-sm">
-			The pod is replaced on all {set.desired} matching {set.desired === 1 ? 'node' : 'nodes'}, at
-			most {set.maxUnavailable ?? '1'} at a time.
-		</p>
-
-		{#snippet footer()}
-			<Button size="lg" onclick={() => (pendingRollback = null)} disabled={busy}>Cancel</Button>
-			<Button
-				variant="primary"
-				tone="danger"
-				size="lg"
-				onclick={() => rollback(target.revision)}
-				disabled={busy}
-			>
-				{busy ? 'Rolling back…' : 'Roll back'}
-			</Button>
-		{/snippet}
-	</Modal>
+	<RollbackModal
+		{namespace}
+		{name}
+		currentImages={set.images}
+		desired={set.desired}
+		maxUnavailable={set.maxUnavailable}
+		{target}
+		{context}
+		{busy}
+		onconfirm={() => rollback(target.revision)}
+		oncancel={() => (pendingRollback = null)}
+	/>
 {/if}

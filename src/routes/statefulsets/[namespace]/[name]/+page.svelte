@@ -8,11 +8,12 @@
 		DataTable,
 		EmptyState,
 		LogViewer,
-		Modal,
 		WorkloadMetrics
 	} from '$components';
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
+	import RestartModal from './RestartModal.svelte';
+	import RollbackModal from './RollbackModal.svelte';
 	import {
 		getStatefulSet,
 		listContexts,
@@ -76,7 +77,6 @@
 	const context = $derived(
 		contexts.current?.contexts.find((c) => c.id === contexts.current?.activeId)
 	);
-	const tone = $derived(context?.protected ? ('danger' as const) : ('neutral' as const));
 
 	const BADGE_TONE: Record<StatusTone, 'green' | 'amber' | 'red' | 'neutral'> = {
 		ok: 'green',
@@ -519,7 +519,7 @@
 						<Badge tone="amber">rolling out</Badge>
 					{/if}
 				</td>
-				<td class="text-ink-muted max-w-[22rem] px-4 py-2">
+				<td class="text-ink-muted max-w-88 px-4 py-2">
 					{#if revision.images.length === 0}
 						<span class="text-ink-subtle text-xs">-</span>
 					{:else}
@@ -592,86 +592,26 @@
 {/if}
 
 {#if confirmRestart}
-	<Modal
-		title="Restart {name}?"
-		dismissible={!busy}
-		onclose={() => !busy && (confirmRestart = false)}
-	>
-		{#snippet subtitle()}
-			Rolling restart in <span class="font-mono">{namespace}</span> on
-			<span class="font-semibold {context?.protected ? 'text-danger' : ''}">
-				{context?.env ?? 'the current cluster'}
-			</span>.
-		{/snippet}
-
-		<p class="text-sm">
-			Pods are replaced one at a time, in reverse ordinal order, waiting for each to become ready
-			before moving on. Each replacement keeps its name and reattaches its own persistent volume.
-		</p>
-
-		{#snippet footer()}
-			<Button size="lg" onclick={() => (confirmRestart = false)} disabled={busy}>Cancel</Button>
-			<Button variant="primary" {tone} size="lg" onclick={restart} disabled={busy}>
-				{busy ? 'Restarting…' : 'Restart'}
-			</Button>
-		{/snippet}
-	</Modal>
+	<RestartModal
+		{namespace}
+		{name}
+		{context}
+		{busy}
+		onconfirm={restart}
+		oncancel={() => (confirmRestart = false)}
+	/>
 {/if}
 
 {#if pendingRollback}
 	{@const target = pendingRollback}
-	<Modal
-		title="Roll back to revision #{target.revision}?"
-		dismissible={!busy}
-		onclose={() => !busy && (pendingRollback = null)}
-	>
-		{#snippet subtitle()}
-			Changing <span class="font-mono">{name}</span> in
-			<span class="font-mono">{namespace}</span>
-			on
-			<span class="font-semibold {context?.protected ? 'text-danger' : ''}">
-				{context?.env ?? 'the current cluster'}
-			</span>.
-		{/snippet}
-
-		{#snippet notice()}
-			{#if context?.protected}
-				<Alert flush>This is {context.env}, a protected environment.</Alert>
-			{/if}
-		{/snippet}
-
-		<dl class="divide-line divide-y text-sm">
-			<div class="grid gap-x-4 py-2 sm:grid-cols-[8rem_1fr]">
-				<dt class="text-ink-subtle">From</dt>
-				<dd class="font-mono break-all">{set.images.join(', ') || '-'}</dd>
-			</div>
-			<div class="grid gap-x-4 py-2 sm:grid-cols-[8rem_1fr]">
-				<dt class="text-ink-subtle">To</dt>
-				<dd class="font-mono break-all">{target.images.join(', ') || '-'}</dd>
-			</div>
-		</dl>
-
-		<Alert tone="amber">
-			This restores the pod template only. <strong>Persistent volumes are not rolled back</strong> —
-			each pod reattaches its existing data, so anything the newer version wrote to disk stays as it
-			is. If that data is not readable by revision #{target.revision}, the pods will fail to start.
-		</Alert>
-
-		<p class="text-ink-muted mt-3 text-sm">
-			Pods are replaced one at a time in reverse ordinal order, waiting for each to become ready.
-		</p>
-
-		{#snippet footer()}
-			<Button size="lg" onclick={() => (pendingRollback = null)} disabled={busy}>Cancel</Button>
-			<Button
-				variant="primary"
-				tone="danger"
-				size="lg"
-				onclick={() => rollback(target.revision)}
-				disabled={busy}
-			>
-				{busy ? 'Rolling back…' : 'Roll back'}
-			</Button>
-		{/snippet}
-	</Modal>
+	<RollbackModal
+		{namespace}
+		{name}
+		currentImages={set.images}
+		{target}
+		{context}
+		{busy}
+		onconfirm={() => rollback(target.revision)}
+		oncancel={() => (pendingRollback = null)}
+	/>
 {/if}

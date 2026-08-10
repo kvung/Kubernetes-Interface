@@ -8,11 +8,12 @@
 		DataTable,
 		EmptyState,
 		LogViewer,
-		Modal,
 		WorkloadMetrics
 	} from '$components';
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
+	import RestartModal from './RestartModal.svelte';
+	import RollbackModal from './RollbackModal.svelte';
 	import {
 		getDeployment,
 		listContexts,
@@ -193,7 +194,6 @@
 	const context = $derived(
 		contexts.current?.contexts.find((c) => c.id === contexts.current?.activeId)
 	);
-	const tone = $derived(context?.protected ? ('danger' as const) : ('neutral' as const));
 
 	let showLogs = $state(false);
 	let showMetrics = $state(false);
@@ -503,7 +503,7 @@
 					{/if}
 					<div class="text-ink-subtle mt-0.5 font-mono text-xs">{revision.name}</div>
 				</td>
-				<td class="text-ink-muted max-w-[22rem] px-4 py-2">
+				<td class="text-ink-muted max-w-88 px-4 py-2">
 					{#each revision.images as image (image)}
 						<div class="truncate font-mono text-xs" title={image}>{image}</div>
 					{/each}
@@ -585,84 +585,28 @@
 {/if}
 
 {#if confirmRestart}
-	<Modal
-		title="Restart {name}?"
-		dismissible={!busy}
-		onclose={() => !busy && (confirmRestart = false)}
-	>
-		{#snippet subtitle()}
-			Rolling restart in <span class="font-mono">{namespace}</span> on
-			<span class="font-semibold {context?.protected ? 'text-danger' : ''}">
-				{context?.env ?? 'the current cluster'}
-			</span>.
-		{/snippet}
-
-		<p class="text-sm">
-			All {deployment.desired}
-			{deployment.desired === 1 ? 'pod is' : 'pods are'} replaced with new ones running the same
-			image. This does not change the revision.
-		</p>
-
-		{#snippet footer()}
-			<Button size="lg" onclick={() => (confirmRestart = false)} disabled={busy}>Cancel</Button>
-			<Button variant="primary" {tone} size="lg" onclick={restart} disabled={busy}>
-				{busy ? 'Restarting…' : 'Restart'}
-			</Button>
-		{/snippet}
-	</Modal>
+	<RestartModal
+		{namespace}
+		{name}
+		desired={deployment.desired}
+		{context}
+		{busy}
+		onconfirm={restart}
+		oncancel={() => (confirmRestart = false)}
+	/>
 {/if}
 
 {#if pendingRollback}
 	{@const target = pendingRollback}
-	<Modal
-		title="Roll back to revision #{target.revision}?"
-		dismissible={!busy}
-		onclose={() => !busy && (pendingRollback = null)}
-	>
-		{#snippet subtitle()}
-			Changing <span class="font-mono">{name}</span> in
-			<span class="font-mono">{namespace}</span>
-			on
-			<span class="font-semibold {context?.protected ? 'text-danger' : ''}">
-				{context?.env ?? 'the current cluster'}
-			</span>.
-		{/snippet}
-
-		{#snippet notice()}
-			{#if context?.protected}
-				<Alert flush>This is {context.env}, a protected environment.</Alert>
-			{/if}
-		{/snippet}
-
-		<dl class="divide-line divide-y text-sm">
-			<div class="grid gap-x-4 py-2 sm:grid-cols-[8rem_1fr]">
-				<dt class="text-ink-subtle">From</dt>
-				<dd class="font-mono break-all">
-					#{deployment.revision} · {deployment.images.join(', ')}
-				</dd>
-			</div>
-			<div class="grid gap-x-4 py-2 sm:grid-cols-[8rem_1fr]">
-				<dt class="text-ink-subtle">To</dt>
-				<dd class="font-mono break-all">#{target.revision} · {target.images.join(', ')}</dd>
-			</div>
-		</dl>
-
-		<p class="text-ink-muted mt-3 text-sm">
-			This restores the pod template from revision #{target.revision} and starts a new rollout. The
-			revision number moves forward - it does not reuse #{target.revision}.
-		</p>
-
-		{#snippet footer()}
-			<Button size="lg" onclick={() => (pendingRollback = null)} disabled={busy}>Cancel</Button>
-			<Button
-				variant="primary"
-				tone="danger"
-				size="lg"
-				onclick={() => rollback(target.revision)}
-				disabled={busy}
-			>
-				{busy ? 'Rolling back…' : 'Roll back'}
-			</Button>
-		{/snippet}
-	</Modal>
+	<RollbackModal
+		{namespace}
+		{name}
+		currentRevision={deployment.revision}
+		currentImages={deployment.images}
+		{target}
+		{context}
+		{busy}
+		onconfirm={() => rollback(target.revision)}
+		oncancel={() => (pendingRollback = null)}
+	/>
 {/if}
