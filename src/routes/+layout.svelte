@@ -24,7 +24,9 @@
 					? { label: 'Deployments', href: '/deployments' }
 					: page.url.pathname.startsWith('/statefulsets')
 						? { label: 'Stateful Sets', href: '/statefulsets' }
-						: { label: 'Namespaces', href: '/' }
+						: page.url.pathname.startsWith('/daemonsets')
+							? { label: 'Daemon Sets', href: '/daemonsets' }
+							: { label: 'Namespaces', href: '/' }
 	);
 
 	const crumbs = $derived.by(() => {
@@ -41,7 +43,10 @@
 		}
 
 		if (
-			(section === 'pods' || section === 'deployments' || section === 'statefulsets') &&
+			(section === 'pods' ||
+				section === 'deployments' ||
+				section === 'statefulsets' ||
+				section === 'daemonsets') &&
 			first
 		) {
 			return [

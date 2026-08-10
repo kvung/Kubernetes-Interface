@@ -13,6 +13,15 @@ export {
   restartDeployment,
   rollbackDeployment,
 } from "./deployments.remote";
+export {
+  daemonSetMetrics,
+  getDaemonSet,
+  listDaemonSetEvents,
+  listDaemonSetPods,
+  listDaemonSets,
+  restartDaemonSet,
+  rollbackDaemonSet,
+} from "./daemonsets.remote";
 export { getNode, listNodes } from "./nodes.remote";
 export { getPod, listPodEvents, listPods, readPodLogs } from "./pods.remote";
 export { getSecret, listSecrets, saveSecret } from "./secrets.remote";

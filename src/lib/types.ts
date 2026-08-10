@@ -339,6 +339,38 @@ export type StatefulSetDetail = StatefulSetInfo & {
   revisions: ControllerRevisionInfo[];
 };
 
+export type DaemonSetInfo = {
+  name: string;
+  namespace: string;
+  status: string;
+  tone: StatusTone;
+  desired: number;
+  current: number;
+  ready: number;
+  updated: number;
+  available: number;
+  misscheduled: number;
+  images: string[];
+  updateStrategy: string;
+  createdAt: Date | null;
+};
+
+export type DaemonSetDetail = DaemonSetInfo & {
+  maxUnavailable: string | null;
+  maxSurge: string | null;
+  revisionHistoryLimit: number | null;
+  minReadySeconds: number;
+  nodeSelector: Record<string, string>;
+  hostNetwork: boolean;
+  selector: Record<string, string>;
+  labels: Record<string, string>;
+  annotations: Record<string, string>;
+  containers: ContainerSpec[];
+  tolerations: TolerationInfo[];
+  conditions: DeploymentCondition[];
+  revisions: ControllerRevisionInfo[];
+};
+
 export type WorkloadKind = "Deployment" | "StatefulSet" | "DaemonSet";
 
 export type SecretReference =

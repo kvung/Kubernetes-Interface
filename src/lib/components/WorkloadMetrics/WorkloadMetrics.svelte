@@ -2,12 +2,12 @@
 	import Card from '$components/Card';
 	import Select from '$components/Select';
 	import Sparkline from '$components/Sparkline';
-	import { deploymentMetrics, statefulSetMetrics } from '$remote';
+	import { daemonSetMetrics, deploymentMetrics, statefulSetMetrics } from '$remote';
 
 	type Props = {
 		namespace: string;
 		name: string;
-		kind: 'Deployment' | 'StatefulSet';
+		kind: 'Deployment' | 'StatefulSet' | 'DaemonSet';
 	};
 
 	let { namespace, name, kind }: Props = $props();
@@ -17,7 +17,9 @@
 	const query = $derived(
 		kind === 'StatefulSet'
 			? statefulSetMetrics({ namespace, name, minutes })
-			: deploymentMetrics({ namespace, name, minutes })
+			: kind === 'DaemonSet'
+				? daemonSetMetrics({ namespace, name, minutes })
+				: deploymentMetrics({ namespace, name, minutes })
 	);
 </script>
 
