@@ -1,9 +1,10 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
-	import { Breadcrumb, ContextSwitcher, Sidebar } from '$components';
+	import { Breadcrumb, Button, ContextSwitcher, Sidebar } from '$components';
 	import { Menu, X } from '$icons';
 	import { listContexts } from '$remote';
+	import { describeError } from '$utils';
 
 	let { children } = $props();
 
@@ -19,7 +20,9 @@
 			? { label: 'Pods', href: '/pods' }
 			: page.url.pathname.startsWith('/nodes')
 				? { label: 'Nodes', href: '/nodes' }
-				: { label: 'Namespaces', href: '/' }
+				: page.url.pathname.startsWith('/deployments')
+					? { label: 'Deployments', href: '/deployments' }
+					: { label: 'Namespaces', href: '/' }
 	);
 
 	const crumbs = $derived.by(() => {
@@ -35,7 +38,7 @@
 			return [{ label: decodeURIComponent(first), href: page.url.pathname }];
 		}
 
-		if (section === 'pods' && first) {
+		if ((section === 'pods' || section === 'deployments') && first) {
 			return [
 				{ label: decodeURIComponent(first), href: `/ns/${first}` },
 				{ label: decodeURIComponent(third ?? ''), href: page.url.pathname }
@@ -115,6 +118,23 @@
 
 					{#snippet pending()}
 						<p class="text-ink-subtle py-12 text-center text-sm">Loading…</p>
+					{/snippet}
+
+					{#snippet failed(error, reset)}
+						{@const described = describeError(error)}
+						<div
+							class="rounded-panel border-line bg-surface mx-auto max-w-2xl border p-6"
+							role="alert"
+						>
+							<h2 class="text-danger text-base font-semibold">{described.message}</h2>
+							{#if described.hint}
+								<p class="text-ink-muted mt-2 text-sm">{described.hint}</p>
+							{/if}
+							<div class="mt-5 flex gap-2">
+								<Button variant="primary" onclick={reset}>Try again</Button>
+								<Button onclick={() => location.reload()}>Reload page</Button>
+							</div>
+						</div>
 					{/snippet}
 				</svelte:boundary>
 			</main>

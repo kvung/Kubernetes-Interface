@@ -21,6 +21,8 @@
 	--color-danger-solid-hover: var(--k-danger-solid-hover);
 	--color-ok: var(--k-ok);
 	--color-scrim: var(--k-scrim);
+	--color-chart-1: var(--k-chart-1);
+	--color-chart-2: var(--k-chart-2);
 
 	--radius-panel: 0.75rem;
 	--radius-control: 0.5rem;
@@ -47,6 +49,8 @@
 	--k-danger-solid-hover: #b91c1c;
 	--k-ok: #15803d;
 	--k-scrim: rgb(15 23 42 / 0.5);
+	--k-chart-1: #2563eb;
+	--k-chart-2: #c2410c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -63,6 +67,8 @@
 		--k-accent: #60a5fa;
 		--k-danger: #f87171;
 		--k-ok: #4ade80;
+		--k-chart-1: #60a5fa;
+		--k-chart-2: #fb923c;
 	}
 }
 

@@ -27,3 +27,14 @@ export const getPod = query(podRef, ({ namespace, name }) =>
 export const listPodEvents = query(podRef, ({ namespace, name }) =>
   pods.listPodEvents(namespace, name),
 );
+
+export const readPodLogs = query(
+  v.object({
+    namespace: dnsLabel,
+    pod: dnsSubdomain,
+    container: v.optional(dnsSubdomain),
+    tailLines: v.pipe(v.number(), v.minValue(1), v.maxValue(5000)),
+    previous: v.boolean(),
+  }),
+  (input) => pods.readPodLogs(input),
+);

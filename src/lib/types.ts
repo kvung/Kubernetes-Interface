@@ -119,7 +119,7 @@ export type PodDetail = PodInfo & {
   tolerations: TolerationInfo[];
 };
 
-export type PodEvent = {
+export type ResourceEvent = {
   id: string;
   type: string;
   reason: string;
@@ -197,6 +197,97 @@ export type NodeDetail = NodeInfo & {
 export type NodeList = {
   nodes: NodeInfo[];
   metricsAvailable: boolean;
+};
+
+export type DeploymentCondition = {
+  type: string;
+  status: string;
+  reason: string | null;
+  message: string | null;
+  lastUpdateAt: Date | null;
+  lastTransitionAt: Date | null;
+  healthy: boolean;
+};
+
+export type ContainerSpec = {
+  name: string;
+  image: string;
+  isInit: boolean;
+  imagePullPolicy: string;
+  ports: string[];
+  command: string[];
+  args: string[];
+  requests: Record<string, string>;
+  limits: Record<string, string>;
+  envCount: number;
+  envFrom: string[];
+  mounts: { name: string; path: string; readOnly: boolean }[];
+  probes: string[];
+};
+
+export type DeploymentRevision = {
+  id: string;
+  revision: number;
+  name: string;
+  images: string[];
+  desired: number;
+  ready: number;
+  createdAt: Date | null;
+  current: boolean;
+  changeCause: string | null;
+};
+
+export type DeploymentDetail = DeploymentInfo & {
+  revision: number | null;
+  paused: boolean;
+  selector: Record<string, string>;
+  maxSurge: string | null;
+  maxUnavailable: string | null;
+  minReadySeconds: number;
+  progressDeadlineSeconds: number | null;
+  revisionHistoryLimit: number | null;
+  labels: Record<string, string>;
+  annotations: Record<string, string>;
+  conditions: DeploymentCondition[];
+  containers: ContainerSpec[];
+  revisions: DeploymentRevision[];
+};
+
+export type DeploymentInfo = {
+  name: string;
+  namespace: string;
+  status: string;
+  tone: StatusTone;
+  desired: number;
+  ready: number;
+  updated: number;
+  available: number;
+  images: string[];
+  strategy: string;
+  lastRolloutAt: Date | null;
+  createdAt: Date | null;
+};
+
+export type MetricPoint = { at: Date; value: number };
+
+export type MetricLine = {
+  name: string;
+  points: MetricPoint[];
+};
+
+export type MetricSeries = {
+  key: string;
+  label: string;
+  unit: "millicores" | "bytes" | "bytesPerSecond";
+  lines: MetricLine[];
+};
+
+export type LogRequest = {
+  namespace: string;
+  pod: string;
+  container?: string;
+  tailLines: number;
+  previous: boolean;
 };
 
 export type WorkloadKind = "Deployment" | "StatefulSet" | "DaemonSet";

@@ -12,6 +12,7 @@ import Check from "@lucide/svelte/icons/check";
 import Search from "@lucide/svelte/icons/search";
 import Eye from "@lucide/svelte/icons/eye";
 import EyeOff from "@lucide/svelte/icons/eye-off";
+import Layers from "@lucide/svelte/icons/layers";
 import Menu from "@lucide/svelte/icons/menu";
 import RefreshCw from "@lucide/svelte/icons/refresh-cw";
 import Server from "@lucide/svelte/icons/server";
@@ -32,6 +33,7 @@ export {
   ChevronsUpDown,
   Eye,
   EyeOff,
+  Layers,
   Menu,
   RefreshCw,
   Search,

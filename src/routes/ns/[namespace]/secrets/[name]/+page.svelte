@@ -1,21 +1,27 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { Alert, Button, ConfirmDiff, ConsumerList, SecretEditor } from '$components';
-	import { diffEntries } from '$utils';
+	import { diffEntries, startQueries } from '$utils';
 	import { findConsumers, getSecret, listContexts, saveSecret } from '$remote';
 	import type { SecretEntry } from '$lib/types';
 
 	const namespace = $derived(page.params.namespace!);
 	const name = $derived(page.params.name!);
 
-	const loaded = $derived(
-		await Promise.all([
-			getSecret({ namespace, name }),
-			findConsumers({ namespace, secretName: name })
-		])
+	const queries = $derived(
+		startQueries({
+			secret: getSecret({ namespace, name }),
+			consumers: findConsumers({ namespace, secretName: name })
+		})
 	);
-	const secret = $derived(loaded[0]);
-	const consumers = $derived(loaded[1]);
+
+	const secretQuery = $derived(queries.secret);
+	const consumersQuery = $derived(queries.consumers);
+
+	const data = $derived({ secret: await secretQuery, consumers: await consumersQuery });
+
+	const secret = $derived(data.secret);
+	const consumers = $derived(data.consumers);
 
 	const contexts = listContexts();
 	const context = $derived(

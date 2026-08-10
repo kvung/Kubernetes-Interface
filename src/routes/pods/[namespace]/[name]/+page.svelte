@@ -4,17 +4,25 @@
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
 	import { getPod, listPodEvents } from '$remote';
-	import { formatAge } from '$utils';
-	import type { ContainerInfo, PodEvent, StatusTone, TolerationInfo } from '$lib/types';
+	import { describePodStatus, formatAge, startQueries } from '$utils';
+	import type { ContainerInfo, ResourceEvent, StatusTone, TolerationInfo } from '$lib/types';
 
 	const namespace = $derived(page.params.namespace!);
 	const name = $derived(page.params.name!);
 
-	const podQuery = $derived(getPod({ namespace, name }));
-	const eventsQuery = $derived(listPodEvents({ namespace, name }));
-	const loaded = $derived(await Promise.all([podQuery, eventsQuery]));
-	const pod = $derived(loaded[0]);
-	const events = $derived(loaded[1]);
+	const queries = $derived(
+		startQueries({
+			pod: getPod({ namespace, name }),
+			events: listPodEvents({ namespace, name })
+		})
+	);
+
+	const podQuery = $derived(queries.pod);
+	const eventsQuery = $derived(queries.events);
+	const data = $derived({ pod: await podQuery, events: await eventsQuery });
+
+	const pod = $derived(data.pod);
+	const events = $derived(data.events);
 
 	let live = $state(true);
 
@@ -76,7 +84,7 @@
 		{ key: 'restarts', label: 'Restarts', sortValue: (c) => c.restarts, align: 'right' }
 	];
 
-	const eventColumns: TableColumn<PodEvent>[] = [
+	const eventColumns: TableColumn<ResourceEvent>[] = [
 		{ key: 'type', label: 'Type', sortValue: (e) => e.type },
 		{ key: 'reason', label: 'Reason', sortValue: (e) => e.reason },
 		{ key: 'message', label: 'Message' },
@@ -92,7 +100,7 @@
 	<div class="min-w-0">
 		<div class="flex flex-wrap items-center gap-2">
 			<h1 class="font-mono text-xl font-semibold">{name}</h1>
-			<Badge tone={BADGE_TONE[pod.tone]}>{pod.status}</Badge>
+			<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}>{pod.status}</Badge>
 		</div>
 		<p class="text-ink-subtle mt-1 text-xs">
 			{pod.readyCount}/{pod.totalContainers} ready · {pod.restarts}

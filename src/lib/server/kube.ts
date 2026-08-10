@@ -183,14 +183,45 @@ function apiStatusOf(err: unknown): { message?: string; reason?: string } {
   }
 }
 
+const REQUEST_TIMEOUT_MS = Number(env.KUBE_TIMEOUT_MS ?? 15000);
+
+class KubeTimeout extends Error {}
+
+function withTimeout<T>(promise: Promise<T>, what: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new KubeTimeout(`timed out after ${REQUEST_TIMEOUT_MS}ms`)),
+      REQUEST_TIMEOUT_MS,
+    );
+
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 export async function callK8s<T>(
   ref: ContextRef,
   what: string,
   fn: () => Promise<T>,
 ): Promise<T> {
   try {
-    return await fn();
+    return await withTimeout(fn(), what);
   } catch (err) {
+    if (err instanceof KubeTimeout) {
+      error(504, {
+        message: `Timed out trying to ${what}.`,
+        hint: `${ref.server} did not respond within ${REQUEST_TIMEOUT_MS}ms. Check your network or VPN connection, or raise KUBE_TIMEOUT_MS.`,
+      });
+    }
+
     if (err && typeof err === "object" && "status" in err && "body" in err)
       throw err;
 

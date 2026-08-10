@@ -4,8 +4,17 @@ export {
   deleteNamespace,
   listNamespaces,
 } from "./namespaces.remote";
+export {
+  deploymentMetrics,
+  getDeployment,
+  listDeploymentEvents,
+  listDeploymentPods,
+  listDeployments,
+  restartDeployment,
+  rollbackDeployment,
+} from "./deployments.remote";
 export { getNode, listNodes } from "./nodes.remote";
-export { getPod, listPodEvents, listPods } from "./pods.remote";
+export { getPod, listPodEvents, listPods, readPodLogs } from "./pods.remote";
 export { getSecret, listSecrets, saveSecret } from "./secrets.remote";
 export {
   findConsumers,

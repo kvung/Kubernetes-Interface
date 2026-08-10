@@ -3,7 +3,7 @@
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
 	import { listPods } from '$remote';
-	import { formatAge } from '$utils';
+	import { describePodStatus, formatAge } from '$utils';
 	import type { PodInfo, StatusTone } from '$lib/types';
 
 	const pods = $derived(listPods());
@@ -125,7 +125,7 @@
 			<a href="/ns/{pod.namespace}" class="hover:text-accent font-mono">{pod.namespace}</a>
 		</td>
 		<td class="px-4 py-2">
-			<Badge tone={BADGE_TONE[pod.tone]}>{pod.status}</Badge>
+			<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}>{pod.status}</Badge>
 		</td>
 		<td class="px-4 py-2 tabular-nums">
 			<span class={pod.readyCount < pod.totalContainers ? 'text-danger font-semibold' : ''}>

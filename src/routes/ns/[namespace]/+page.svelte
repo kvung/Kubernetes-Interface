@@ -11,7 +11,7 @@
 	} from '$components';
 	import type { TableColumn } from '$components';
 	import { deleteNamespace, listContexts, listPods, listSecrets } from '$remote';
-	import { formatAge, formatBytes, isSystemNamespace } from '$utils';
+	import { describePodStatus, formatAge, formatBytes, isSystemNamespace, startQueries } from '$utils';
 	import type { PodInfo, StatusTone } from '$lib/types';
 
 	const namespace = $derived(page.params.namespace!);
@@ -19,9 +19,17 @@
 	let filter = $state('');
 	let showNoise = $state(false);
 
-	const loaded = $derived(await Promise.all([listSecrets(namespace), listPods(namespace)]));
-	const secrets = $derived(loaded[0]);
-	const pods = $derived(loaded[1]);
+	const queries = $derived(
+		startQueries({ secrets: listSecrets(namespace), pods: listPods(namespace) })
+	);
+
+	const secretsQuery = $derived(queries.secrets);
+	const podsQuery = $derived(queries.pods);
+
+	const data = $derived({ secrets: await secretsQuery, pods: await podsQuery });
+
+	const secrets = $derived(data.secrets);
+	const pods = $derived(data.pods);
 
 	const noiseCount = $derived(secrets.filter((s) => s.noise).length);
 
@@ -113,7 +121,7 @@
 				</a>
 			</td>
 			<td class="px-4 py-2">
-				<Badge tone={BADGE_TONE[pod.tone]}>{pod.status}</Badge>
+				<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}>{pod.status}</Badge>
 			</td>
 			<td class="px-4 py-2 tabular-nums">
 				<span class={pod.readyCount < pod.totalContainers ? 'text-danger font-semibold' : ''}>

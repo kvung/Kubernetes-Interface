@@ -96,7 +96,7 @@
 		onclick={toggle}
 		aria-haspopup="listbox"
 		aria-expanded={open}
-		class="field rounded-control flex w-full items-center justify-between gap-2 text-left"
+		class="field rounded-control flex w-full items-center justify-between gap-3 pr-2.5 text-left"
 	>
 		<span class="min-w-0 truncate">
 			<span class="text-ink-subtle">{label}:</span>

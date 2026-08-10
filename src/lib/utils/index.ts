@@ -6,9 +6,15 @@ export { isSystemNamespace } from "./namespaces";
 export {
   formatCpu,
   formatMemory,
+  formatRate,
   parseCpuToMillicores,
   parseQuantity,
   percent,
 } from "./quantity";
+export { describeError } from "./errors";
+export { startQueries } from "./queries";
+export type { DescribedError } from "./errors";
+export { describeDeploymentStatus, describePodStatus } from "./status";
+export type { StatusLabel } from "./status";
 export { createReveal } from "./reveal.svelte";
 export type { Reveal } from "./reveal.svelte";

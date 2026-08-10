@@ -7,7 +7,7 @@ import { activeClients, callK8s } from "./kube";
 import type {
   ContainerInfo,
   PodDetail,
-  PodEvent,
+  ResourceEvent,
   PodInfo,
   StatusTone,
 } from "$lib/types";
@@ -295,18 +295,60 @@ export async function getPod(namespace: string, name: string): Promise<PodDetail
 export async function listPodEvents(
   namespace: string,
   name: string,
-): Promise<PodEvent[]> {
+): Promise<ResourceEvent[]> {
+  return listEventsFor(namespace, "Pod", name);
+}
+
+export async function listPodsBySelector(
+  namespace: string,
+  labelSelector: string,
+): Promise<PodInfo[]> {
   const { core, ref } = activeClients();
 
-  const res = await callK8s(ref, `list events for pod ${name}`, () =>
+  const res = await callK8s(ref, `list pods in namespace ${namespace}`, () =>
+    core.listNamespacedPod({ namespace, labelSelector }),
+  );
+
+  return res.items.map(summarise).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function readPodLogs(input: {
+  namespace: string;
+  pod: string;
+  container?: string;
+  tailLines: number;
+  previous: boolean;
+}): Promise<string> {
+  const { core, ref } = activeClients();
+
+  return callK8s(ref, `read logs for pod ${input.pod}`, () =>
+    core.readNamespacedPodLog({
+      namespace: input.namespace,
+      name: input.pod,
+      container: input.container,
+      tailLines: input.tailLines,
+      previous: input.previous,
+      timestamps: true,
+    }),
+  );
+}
+
+export async function listEventsFor(
+  namespace: string,
+  kind: string,
+  name: string,
+): Promise<ResourceEvent[]> {
+  const { core, ref } = activeClients();
+
+  const res = await callK8s(ref, `list events for ${kind.toLowerCase()} ${name}`, () =>
     core.listNamespacedEvent({
       namespace,
-      fieldSelector: `involvedObject.name=${name},involvedObject.kind=Pod`,
+      fieldSelector: `involvedObject.name=${name},involvedObject.kind=${kind}`,
     }),
   );
 
   return res.items
-    .map((e): PodEvent => {
+    .map((e): ResourceEvent => {
       const last = e.lastTimestamp ?? e.eventTime ?? e.firstTimestamp;
       const first = e.firstTimestamp ?? e.eventTime ?? e.lastTimestamp;
 

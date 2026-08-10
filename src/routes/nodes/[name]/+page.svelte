@@ -4,16 +4,19 @@
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
 	import { getNode, listPods } from '$remote';
-	import { formatAge, formatCpu, formatMemory } from '$utils';
+	import { describePodStatus, formatAge, formatCpu, formatMemory, startQueries } from '$utils';
 	import type { NodeCondition, PodInfo, StatusTone } from '$lib/types';
 
 	const name = $derived(page.params.name!);
 
-	const nodeQuery = $derived(getNode(name));
-	const podsQuery = $derived(listPods());
-	const loaded = $derived(await Promise.all([nodeQuery, podsQuery]));
-	const node = $derived(loaded[0]);
-	const pods = $derived(loaded[1].filter((p) => p.node === name));
+	const queries = $derived(startQueries({ node: getNode(name), pods: listPods() }));
+
+	const nodeQuery = $derived(queries.node);
+	const podsQuery = $derived(queries.pods);
+	const data = $derived({ node: await nodeQuery, pods: await podsQuery });
+
+	const node = $derived(data.node);
+	const pods = $derived(data.pods.filter((p) => p.node === name));
 
 	const BADGE_TONE: Record<StatusTone, 'green' | 'amber' | 'red' | 'neutral'> = {
 		ok: 'green',
@@ -377,7 +380,7 @@
 					<div class="text-ink-subtle mt-0.5 font-mono text-xs">{pod.namespace}</div>
 				</td>
 				<td class="px-4 py-2">
-					<Badge tone={BADGE_TONE[pod.tone]}>{pod.status}</Badge>
+					<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}>{pod.status}</Badge>
 				</td>
 				<td class="px-4 py-2 tabular-nums">
 					<span class={pod.readyCount < pod.totalContainers ? 'text-danger font-semibold' : ''}>

@@ -2,6 +2,7 @@
 	import { untrack, type Snippet } from 'svelte';
 	import EmptyState from '$components/EmptyState';
 	import SearchInput from '$components/SearchInput';
+	import Select from '$components/Select';
 	import {
 		ArrowUpDown,
 		ChevronDown,
@@ -157,6 +158,7 @@
 								<button
 									type="button"
 									onclick={() => toggleSort(column)}
+									title={column.title}
 									class="hover:text-ink flex w-full items-center gap-1 px-4 py-2 transition
 										{column.align === 'right' ? 'justify-end' : ''}
 										{sortKey === column.key ? 'text-ink font-semibold' : ''}"
@@ -171,7 +173,7 @@
 									{/if}
 								</button>
 							{:else}
-								<span class="block px-4 py-2">{column.label}</span>
+								<span class="block px-4 py-2" title={column.title}>{column.label}</span>
 							{/if}
 						</th>
 					{/each}
@@ -241,16 +243,12 @@
 		{#if paginated}
 			<label class="flex items-center gap-1.5">
 				Rows
-				<select
+				<Select
 					bind:value={size}
 					onchange={() => (requestedPage = 1)}
-					aria-label="Rows per page"
-					class="field rounded-field px-2 py-1 text-xs"
-				>
-					{#each pageSizeOptions as option (option)}
-						<option value={option}>{option}</option>
-					{/each}
-				</select>
+					label="Rows per page"
+					options={pageSizeOptions.map((option) => ({ value: option, label: String(option) }))}
+				/>
 			</label>
 		{/if}
 	</div>
