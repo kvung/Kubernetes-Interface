@@ -290,6 +290,55 @@ export type LogRequest = {
   previous: boolean;
 };
 
+export type StatefulSetInfo = {
+  name: string;
+  namespace: string;
+  status: string;
+  tone: StatusTone;
+  desired: number;
+  ready: number;
+  current: number;
+  updated: number;
+  available: number;
+  images: string[];
+  serviceName: string | null;
+  updateStrategy: string;
+  createdAt: Date | null;
+};
+
+export type VolumeClaimTemplate = {
+  name: string;
+  storage: string | null;
+  accessModes: string[];
+  storageClass: string | null;
+};
+
+export type ControllerRevisionInfo = {
+  id: string;
+  name: string;
+  revision: number;
+  images: string[];
+  createdAt: Date | null;
+  current: boolean;
+  pending: boolean;
+};
+
+export type StatefulSetDetail = StatefulSetInfo & {
+  podManagementPolicy: string;
+  partition: number | null;
+  revisionHistoryLimit: number | null;
+  minReadySeconds: number;
+  currentRevision: string | null;
+  updateRevision: string | null;
+  selector: Record<string, string>;
+  labels: Record<string, string>;
+  annotations: Record<string, string>;
+  containers: ContainerSpec[];
+  volumeClaims: VolumeClaimTemplate[];
+  conditions: DeploymentCondition[];
+  revisions: ControllerRevisionInfo[];
+};
+
 export type WorkloadKind = "Deployment" | "StatefulSet" | "DaemonSet";
 
 export type SecretReference =

@@ -37,8 +37,12 @@ export const listDeploymentEvents = query(deploymentRef, ({ namespace, name }) =
 export const deploymentMetrics = query(
   v.object({ namespace: dnsLabel, name: dnsSubdomain, minutes: v.number() }),
   async ({ namespace, name, minutes }) => {
-    const selector = await deployments.deploymentSelector(namespace, name);
-    return metrics.deploymentMetrics(namespace, selector, minutes);
+    const pods = await deployments.listDeploymentPods(namespace, name);
+    return metrics.podMetrics(
+      namespace,
+      pods.map((p) => p.name),
+      minutes,
+    );
   },
 );
 

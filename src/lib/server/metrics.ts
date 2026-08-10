@@ -48,16 +48,17 @@ async function queryRange(
   }
 }
 
-export async function deploymentMetrics(
+export async function podMetrics(
   namespace: string,
-  selector: Record<string, string>,
+  podNames: string[],
   minutes = 60,
 ): Promise<MetricSeries[]> {
-  const app = selector["app"] ?? selector["app.kubernetes.io/name"];
-  if (!app) return [];
+  if (podNames.length === 0) return [];
 
-  const containers = `namespace="${namespace}",pod=~"${app}-.*",container!=""`;
-  const podScope = `namespace="${namespace}",pod=~"${app}-.*"`;
+  const match = podNames.map((n) => n.replace(/[.\\+*?()|[\]{}^$]/g, "\\$&")).join("|");
+
+  const containers = `namespace="${namespace}",pod=~"${match}",container!=""`;
+  const podScope = `namespace="${namespace}",pod=~"${match}"`;
   const step = Math.max(30, Math.round((minutes * 60) / 60));
 
   const [cpu, memory, rx, tx, reads, writes] = await Promise.all([

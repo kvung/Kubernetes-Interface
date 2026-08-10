@@ -10,6 +10,7 @@ import ChevronsRight from "@lucide/svelte/icons/chevrons-right";
 import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
 import Check from "@lucide/svelte/icons/check";
 import Search from "@lucide/svelte/icons/search";
+import Database from "@lucide/svelte/icons/database";
 import Eye from "@lucide/svelte/icons/eye";
 import EyeOff from "@lucide/svelte/icons/eye-off";
 import Layers from "@lucide/svelte/icons/layers";
@@ -31,6 +32,7 @@ export {
   ChevronsLeft,
   ChevronsRight,
   ChevronsUpDown,
+  Database,
   Eye,
   EyeOff,
   Layers,

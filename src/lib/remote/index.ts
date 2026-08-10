@@ -17,6 +17,15 @@ export { getNode, listNodes } from "./nodes.remote";
 export { getPod, listPodEvents, listPods, readPodLogs } from "./pods.remote";
 export { getSecret, listSecrets, saveSecret } from "./secrets.remote";
 export {
+  getStatefulSet,
+  listStatefulSetEvents,
+  listStatefulSetPods,
+  listStatefulSets,
+  restartStatefulSet,
+  rollbackStatefulSet,
+  statefulSetMetrics,
+} from "./statefulsets.remote";
+export {
   findConsumers,
   listRestartable,
   restartWorkload,

@@ -22,7 +22,9 @@
 				? { label: 'Nodes', href: '/nodes' }
 				: page.url.pathname.startsWith('/deployments')
 					? { label: 'Deployments', href: '/deployments' }
-					: { label: 'Namespaces', href: '/' }
+					: page.url.pathname.startsWith('/statefulsets')
+						? { label: 'Stateful Sets', href: '/statefulsets' }
+						: { label: 'Namespaces', href: '/' }
 	);
 
 	const crumbs = $derived.by(() => {
@@ -38,7 +40,10 @@
 			return [{ label: decodeURIComponent(first), href: page.url.pathname }];
 		}
 
-		if ((section === 'pods' || section === 'deployments') && first) {
+		if (
+			(section === 'pods' || section === 'deployments' || section === 'statefulsets') &&
+			first
+		) {
 			return [
 				{ label: decodeURIComponent(first), href: `/ns/${first}` },
 				{ label: decodeURIComponent(third ?? ''), href: page.url.pathname }

@@ -2,18 +2,23 @@
 	import Card from '$components/Card';
 	import Select from '$components/Select';
 	import Sparkline from '$components/Sparkline';
-	import { deploymentMetrics } from '$remote';
+	import { deploymentMetrics, statefulSetMetrics } from '$remote';
 
 	type Props = {
 		namespace: string;
 		name: string;
+		kind: 'Deployment' | 'StatefulSet';
 	};
 
-	let { namespace, name }: Props = $props();
+	let { namespace, name, kind }: Props = $props();
 
 	let minutes = $state(60);
 
-	const query = $derived(deploymentMetrics({ namespace, name, minutes }));
+	const query = $derived(
+		kind === 'StatefulSet'
+			? statefulSetMetrics({ namespace, name, minutes })
+			: deploymentMetrics({ namespace, name, minutes })
+	);
 </script>
 
 <section class="mb-6">

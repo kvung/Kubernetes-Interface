@@ -6,7 +6,7 @@ export { default as Button } from "./Button/Button.svelte";
 export { default as Card } from "./Card/Card.svelte";
 export { default as DataTable } from "./DataTable/DataTable.svelte";
 export type { SortDirection, SortValue, TableColumn } from "./DataTable/types";
-export { default as DeploymentMetrics } from "./DeploymentMetrics/DeploymentMetrics.svelte";
+export { default as WorkloadMetrics } from "./WorkloadMetrics/WorkloadMetrics.svelte";
 export { default as Donut } from "./Donut/Donut.svelte";
 export { default as EmptyState } from "./EmptyState/EmptyState.svelte";
 export { default as LogViewer } from "./LogViewer/LogViewer.svelte";

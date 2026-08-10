@@ -1,10 +1,10 @@
 import { PatchStrategy, setHeaderOptions } from "@kubernetes/client-node";
-import type { V1Container, V1Deployment, V1Probe } from "@kubernetes/client-node";
+import type { V1Deployment } from "@kubernetes/client-node";
 import { error } from "@sveltejs/kit";
 import { activeClients, callK8s } from "./kube";
+import { describeContainers } from "./containers";
 import { listEventsFor, listPodsBySelector } from "./pods";
 import type {
-  ContainerSpec,
   DeploymentDetail,
   DeploymentInfo,
   DeploymentRevision,
@@ -76,59 +76,6 @@ function summarise(deployment: V1Deployment): DeploymentInfo {
   };
 }
 
-function describeProbe(kind: string, probe: V1Probe | undefined): string | null {
-  if (!probe) return null;
-
-  const target = probe.httpGet
-    ? `HTTP ${probe.httpGet.path ?? "/"}:${probe.httpGet.port}`
-    : probe.tcpSocket
-      ? `TCP :${probe.tcpSocket.port}`
-      : probe.exec
-        ? `exec ${(probe.exec.command ?? []).join(" ")}`
-        : probe.grpc
-          ? `gRPC :${probe.grpc.port}`
-          : "unknown";
-
-  const timings = [
-    probe.initialDelaySeconds ? `delay ${probe.initialDelaySeconds}s` : null,
-    probe.periodSeconds ? `every ${probe.periodSeconds}s` : null,
-  ]
-    .filter(Boolean)
-    .join(", ");
-
-  return `${kind}: ${target}${timings ? ` (${timings})` : ""}`;
-}
-
-function describeContainer(container: V1Container, isInit: boolean): ContainerSpec {
-  return {
-    name: container.name,
-    image: container.image ?? "(unknown)",
-    isInit,
-    imagePullPolicy: container.imagePullPolicy ?? "IfNotPresent",
-    ports: (container.ports ?? []).map((p) =>
-      [p.name, `${p.containerPort}/${p.protocol ?? "TCP"}`].filter(Boolean).join(" "),
-    ),
-    command: container.command ?? [],
-    args: container.args ?? [],
-    requests: { ...(container.resources?.requests ?? {}) },
-    limits: { ...(container.resources?.limits ?? {}) },
-    envCount: (container.env ?? []).length,
-    envFrom: (container.envFrom ?? [])
-      .map((e) => e.secretRef?.name ?? e.configMapRef?.name ?? "")
-      .filter(Boolean),
-    mounts: (container.volumeMounts ?? []).map((m) => ({
-      name: m.name,
-      path: m.mountPath,
-      readOnly: m.readOnly === true,
-    })),
-    probes: [
-      describeProbe("startup", container.startupProbe),
-      describeProbe("liveness", container.livenessProbe),
-      describeProbe("readiness", container.readinessProbe),
-    ].filter((p): p is string => p !== null),
-  };
-}
-
 function selectorOf(deployment: V1Deployment): Record<string, string> {
   return deployment.spec?.selector?.matchLabels ?? {};
 }
@@ -196,14 +143,7 @@ export async function getDeployment(
       lastTransitionAt: c.lastTransitionTime ? new Date(c.lastTransitionTime) : null,
       healthy: c.status === "True",
     })),
-    containers: [
-      ...(deployment.spec?.template?.spec?.initContainers ?? []).map((c) =>
-        describeContainer(c, true),
-      ),
-      ...(deployment.spec?.template?.spec?.containers ?? []).map((c) =>
-        describeContainer(c, false),
-      ),
-    ],
+    containers: describeContainers(deployment.spec?.template?.spec),
     revisions,
   };
 }

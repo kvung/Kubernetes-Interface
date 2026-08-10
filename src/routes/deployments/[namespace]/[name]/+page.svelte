@@ -6,10 +6,10 @@
 		Button,
 		Card,
 		DataTable,
-		DeploymentMetrics,
 		EmptyState,
 		LogViewer,
-		Modal
+		Modal,
+		WorkloadMetrics
 	} from '$components';
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
@@ -270,7 +270,7 @@
 {/if}
 
 {#if showMetrics}
-	<DeploymentMetrics {namespace} {name} />
+	<WorkloadMetrics {namespace} {name} kind="Deployment" />
 {/if}
 
 <div class="space-y-6">
