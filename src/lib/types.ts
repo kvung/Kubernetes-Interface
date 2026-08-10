@@ -130,6 +130,75 @@ export type PodEvent = {
   source: string;
 };
 
+export type NodeResource = {
+  used: number | null;
+  requested: number;
+  limit: number;
+  allocatable: number;
+  capacity: number;
+};
+
+export type NodeInfo = {
+  name: string;
+  status: string;
+  tone: StatusTone;
+  schedulable: boolean;
+  roles: string[];
+  internalIP: string | null;
+  externalIP: string | null;
+  version: string;
+  createdAt: Date | null;
+  cpu: NodeResource;
+  memory: NodeResource;
+  pods: { used: number; allocatable: number };
+};
+
+export type NodeCondition = {
+  type: string;
+  status: string;
+  reason: string | null;
+  message: string | null;
+  lastTransitionAt: Date | null;
+  healthy: boolean;
+};
+
+export type NodeSystemInfo = {
+  architecture: string;
+  operatingSystem: string;
+  osImage: string;
+  kernelVersion: string;
+  containerRuntime: string;
+  kubeletVersion: string;
+  kubeProxyVersion: string;
+  machineID: string;
+  systemUUID: string;
+  bootID: string;
+};
+
+export type NodeTaint = {
+  id: string;
+  key: string;
+  value: string | null;
+  effect: string;
+};
+
+export type NodeDetail = NodeInfo & {
+  hostname: string | null;
+  readySince: Date | null;
+  storage: NodeResource;
+  labels: Record<string, string>;
+  annotations: Record<string, string>;
+  conditions: NodeCondition[];
+  taints: NodeTaint[];
+  system: NodeSystemInfo;
+  podCount: number;
+};
+
+export type NodeList = {
+  nodes: NodeInfo[];
+  metricsAvailable: boolean;
+};
+
 export type WorkloadKind = "Deployment" | "StatefulSet" | "DaemonSet";
 
 export type SecretReference =

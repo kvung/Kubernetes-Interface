@@ -17,7 +17,9 @@
 	const root = $derived(
 		page.url.pathname.startsWith('/pods')
 			? { label: 'Pods', href: '/pods' }
-			: { label: 'Namespaces', href: '/' }
+			: page.url.pathname.startsWith('/nodes')
+				? { label: 'Nodes', href: '/nodes' }
+				: { label: 'Namespaces', href: '/' }
 	);
 
 	const crumbs = $derived.by(() => {
@@ -27,6 +29,10 @@
 			const trail = [{ label: decodeURIComponent(first), href: `/ns/${first}` }];
 			if (fourth) trail.push({ label: decodeURIComponent(fourth), href: page.url.pathname });
 			return trail;
+		}
+
+		if (section === 'nodes' && first) {
+			return [{ label: decodeURIComponent(first), href: page.url.pathname }];
 		}
 
 		if (section === 'pods' && first) {

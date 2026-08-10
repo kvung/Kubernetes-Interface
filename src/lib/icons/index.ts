@@ -14,6 +14,7 @@ import Eye from "@lucide/svelte/icons/eye";
 import EyeOff from "@lucide/svelte/icons/eye-off";
 import Menu from "@lucide/svelte/icons/menu";
 import RefreshCw from "@lucide/svelte/icons/refresh-cw";
+import Server from "@lucide/svelte/icons/server";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import X from "@lucide/svelte/icons/x";
 
@@ -34,6 +35,7 @@ export {
   Menu,
   RefreshCw,
   Search,
+  Server,
   Trash2,
   X,
 };

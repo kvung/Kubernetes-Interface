@@ -128,7 +128,7 @@ export type KubeClients = {
   ref: ContextRef;
 };
 
-export function clientsFor(ref: ContextRef): KubeClients {
+export function kubeConfigFor(ref: ContextRef): KubeConfig {
   const kc = loadFile(ref.file);
 
   if (!kc) {
@@ -139,6 +139,11 @@ export function clientsFor(ref: ContextRef): KubeClients {
   }
 
   kc.setCurrentContext(ref.context);
+  return kc;
+}
+
+export function clientsFor(ref: ContextRef): KubeClients {
+  const kc = kubeConfigFor(ref);
 
   return {
     core: kc.makeApiClient(CoreV1Api),

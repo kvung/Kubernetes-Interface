@@ -36,7 +36,11 @@
 
 	const overview = $derived([
 		{ label: 'Namespace', value: pod.namespace, href: `/ns/${pod.namespace}` },
-		{ label: 'Node', value: pod.node ?? '-' },
+		{
+			label: 'Node',
+			value: pod.node ?? '-',
+			href: pod.node ? `/nodes/${pod.node}` : undefined
+		},
 		{ label: 'Pod IP', value: pod.podIP ?? '-' },
 		{ label: 'Host IP', value: pod.hostIP ?? '-' },
 		{ label: 'QoS class', value: pod.qosClass ?? '-' },
