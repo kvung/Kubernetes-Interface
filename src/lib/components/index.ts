@@ -5,6 +5,8 @@ export { default as Card } from "./Card/Card.svelte";
 export { default as DataTable } from "./DataTable/DataTable.svelte";
 export type { SortDirection, SortValue, TableColumn } from "./DataTable/types";
 export { default as EmptyState } from "./EmptyState/EmptyState.svelte";
+export { default as FilterSelect } from "./FilterSelect/FilterSelect.svelte";
+export type { FilterOption } from "./FilterSelect/types";
 export { default as Modal } from "./Modal/Modal.svelte";
 export { default as SearchInput } from "./SearchInput/SearchInput.svelte";
 export { default as Sidebar } from "./Sidebar/Sidebar.svelte";

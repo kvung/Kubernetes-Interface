@@ -20,6 +20,7 @@
 		row: Snippet<[Row]>;
 		empty?: Snippet;
 		toolbar?: Snippet;
+		actions?: Snippet;
 		noun?: string;
 		search?: (row: Row) => string;
 		searchPlaceholder?: string;
@@ -35,6 +36,7 @@
 		row,
 		empty,
 		toolbar,
+		actions,
 		noun = 'rows',
 		search,
 		searchPlaceholder,
@@ -112,8 +114,8 @@
 	}
 </script>
 
-{#if search || toolbar}
-	<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+{#if search || toolbar || actions}
+	<div class="mb-3 flex flex-wrap items-center gap-2">
 		{#if search}
 			<SearchInput
 				bind:value={query}
@@ -121,12 +123,12 @@
 				placeholder={searchPlaceholder ?? `Filter ${noun}…`}
 				label="Filter {noun}"
 			/>
-		{:else}
-			<span></span>
 		{/if}
 
-		{#if toolbar}
-			<div class="flex flex-wrap items-center gap-3">{@render toolbar()}</div>
+		{@render toolbar?.()}
+
+		{#if actions}
+			<div class="ml-auto flex flex-wrap items-center gap-3">{@render actions()}</div>
 		{/if}
 	</div>
 {/if}

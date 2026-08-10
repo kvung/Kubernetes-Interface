@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Badge, Button, DataTable, EmptyState, StatusTile } from '$components';
+	import { Badge, Button, DataTable, EmptyState, FilterSelect, StatusTile } from '$components';
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
 	import { listPods } from '$remote';
@@ -10,7 +10,7 @@
 	const all = $derived(await pods);
 
 	let namespace = $state('');
-	let tone = $state<StatusTone | ''>('');
+	let status = $state('');
 	let live = $state(true);
 
 	$effect(() => {
@@ -19,7 +19,21 @@
 		return () => clearInterval(timer);
 	});
 
-	const namespaces = $derived([...new Set(all.map((p) => p.namespace))].sort());
+	const namespaceOptions = $derived.by(() => {
+		const counts = new Map<string, number>();
+		for (const p of all) counts.set(p.namespace, (counts.get(p.namespace) ?? 0) + 1);
+		return [...counts.entries()]
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([name, count]) => ({ value: name, label: name, count }));
+	});
+
+	const statusOptions = $derived.by(() => {
+		const counts = new Map<string, number>();
+		for (const p of all) counts.set(p.status, (counts.get(p.status) ?? 0) + 1);
+		return [...counts.entries()]
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([name, count]) => ({ value: name, label: name, count }));
+	});
 
 	const counts = $derived({
 		ok: all.filter((p) => p.tone === 'ok').length,
@@ -31,19 +45,15 @@
 	const shown = $derived(
 		all
 			.filter((p) => !namespace || p.namespace === namespace)
-			.filter((p) => !tone || p.tone === tone)
+			.filter((p) => !status || p.status === status)
 	);
 
-	const BADGE_TONE = {
+	const BADGE_TONE: Record<StatusTone, 'green' | 'amber' | 'red' | 'neutral'> = {
 		ok: 'green',
 		warn: 'amber',
 		error: 'red',
 		neutral: 'neutral'
-	} as const;
-
-	function toggleTone(next: StatusTone) {
-		tone = tone === next ? '' : next;
-	}
+	};
 
 	const columns: TableColumn<PodInfo>[] = [
 		{ key: 'name', label: 'Name', sortValue: (p) => p.name },
@@ -64,34 +74,10 @@
 </div>
 
 <div class="mb-4 grid grid-cols-4 gap-2">
-	<StatusTile
-		label="Running"
-		count={counts.ok}
-		tone="ok"
-		selected={tone === 'ok'}
-		onclick={() => toggleTone('ok')}
-	/>
-	<StatusTile
-		label="Pending"
-		count={counts.warn}
-		tone="warn"
-		selected={tone === 'warn'}
-		onclick={() => toggleTone('warn')}
-	/>
-	<StatusTile
-		label="Failing"
-		count={counts.error}
-		tone="error"
-		selected={tone === 'error'}
-		onclick={() => toggleTone('error')}
-	/>
-	<StatusTile
-		label="Completed"
-		count={counts.neutral}
-		tone="neutral"
-		selected={tone === 'neutral'}
-		onclick={() => toggleTone('neutral')}
-	/>
+	<StatusTile label="Running" count={counts.ok} tone="ok" />
+	<StatusTile label="Pending" count={counts.warn} tone="warn" />
+	<StatusTile label="Failing" count={counts.error} tone="error" />
+	<StatusTile label="Completed" count={counts.neutral} tone="neutral" />
 </div>
 
 <DataTable
@@ -103,16 +89,25 @@
 	defaultSort={{ key: 'namespace' }}
 >
 	{#snippet toolbar()}
-		<label class="text-ink-muted flex items-center gap-2 text-sm">
-			Namespace
-			<select bind:value={namespace} class="field rounded-control" aria-label="Filter by namespace">
-				<option value="">All ({all.length})</option>
-				{#each namespaces as ns (ns)}
-					<option value={ns}>{ns}</option>
-				{/each}
-			</select>
-		</label>
+		<FilterSelect
+			label="Namespace"
+			bind:value={namespace}
+			options={namespaceOptions}
+			allLabel="All ({all.length})"
+			searchPlaceholder="Search namespaces…"
+		/>
 
+		<FilterSelect
+			label="Status"
+			bind:value={status}
+			options={statusOptions}
+			allLabel="All"
+			searchPlaceholder="Search statuses…"
+			width="w-52"
+		/>
+	{/snippet}
+
+	{#snippet actions()}
 		<label class="text-ink-muted flex items-center gap-2 text-sm">
 			<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
 			Auto-refresh every 5s

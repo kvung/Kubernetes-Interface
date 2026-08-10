@@ -7,6 +7,9 @@ import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import ChevronUp from "@lucide/svelte/icons/chevron-up";
 import ChevronsLeft from "@lucide/svelte/icons/chevrons-left";
 import ChevronsRight from "@lucide/svelte/icons/chevrons-right";
+import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
+import Check from "@lucide/svelte/icons/check";
+import Search from "@lucide/svelte/icons/search";
 import Eye from "@lucide/svelte/icons/eye";
 import EyeOff from "@lucide/svelte/icons/eye-off";
 import Menu from "@lucide/svelte/icons/menu";
@@ -18,16 +21,19 @@ export {
   ArrowUpDown,
   Box,
   Boxes,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   ChevronsLeft,
   ChevronsRight,
+  ChevronsUpDown,
   Eye,
   EyeOff,
   Menu,
   RefreshCw,
+  Search,
   Trash2,
   X,
 };
