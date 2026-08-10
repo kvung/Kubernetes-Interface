@@ -19,6 +19,8 @@ export type NamespaceInfo = {
   name: string;
   phase: string;
   undeletable: boolean;
+  labels: Record<string, string>;
+  createdAt: Date | null;
 };
 
 export type ReadOnlyReason = "immutable" | "service-account-token" | null;
@@ -48,6 +50,22 @@ export type SecretDetail = {
   entries: SecretEntry[];
   labels: Record<string, string>;
   annotations: Record<string, string>;
+};
+
+export type StatusTone = "ok" | "warn" | "error" | "neutral";
+
+export type PodInfo = {
+  name: string;
+  namespace: string;
+  status: string;
+  tone: StatusTone;
+  readyCount: number;
+  totalContainers: number;
+  restarts: number;
+  lastRestartAt: Date | null;
+  createdAt: Date | null;
+  node: string | null;
+  podIP: string | null;
 };
 
 export type WorkloadKind = "Deployment" | "StatefulSet" | "DaemonSet";

@@ -1,13 +1,21 @@
 <script lang="ts">
-	import { Alert, Badge, Button, EmptyState, Modal, SearchInput } from '$components';
+	import { Alert, Badge, Button, DataTable, EmptyState, Modal } from '$components';
+	import type { TableColumn } from '$components';
 	import { createNamespace, listContexts, listNamespaces } from '$remote';
+	import { formatAge } from '$utils';
+	import type { NamespaceInfo } from '$lib/types';
 
-	let filter = $state('');
+	const columns: TableColumn<NamespaceInfo>[] = [
+		{ key: 'name', label: 'Name', sortValue: (ns) => ns.name },
+		{ key: 'status', label: 'Status', sortValue: (ns) => ns.phase },
+		{ key: 'labels', label: 'Labels', sortValue: (ns) => Object.keys(ns.labels).length },
+		{ key: 'age', label: 'Age', sortValue: (ns) => ns.createdAt, align: 'right' }
+	];
+
+	const labelPairs = (ns: NamespaceInfo) =>
+		Object.entries(ns.labels).sort(([a], [b]) => a.localeCompare(b));
 
 	const namespaces = $derived(await listNamespaces());
-	const shown = $derived(
-		namespaces.filter((ns) => ns.name.toLowerCase().includes(filter.trim().toLowerCase()))
-	);
 
 	const contexts = listContexts();
 	const context = $derived(
@@ -57,37 +65,56 @@
 
 <div class="mb-5 flex flex-wrap items-baseline justify-between gap-3">
 	<h1 class="text-xl font-semibold">Namespaces</h1>
-	<div class="flex items-center gap-2">
-		<SearchInput bind:value={filter} placeholder="Filter namespaces…" label="Filter namespaces" />
-		<Button variant="primary" onclick={openCreate}>New namespace</Button>
-	</div>
+	<Button variant="primary" onclick={openCreate}>New namespace</Button>
 </div>
 
-{#if shown.length === 0}
-	<EmptyState>
-		{namespaces.length === 0
-			? 'No namespaces in this cluster.'
-			: `No namespace matches "${filter}".`}
-	</EmptyState>
-{:else}
-	<ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-		{#each shown as ns (ns.name)}
-			{@const terminating = ns.phase === 'Terminating'}
-			<li>
-				<a
-					href="/ns/{ns.name}"
-					class="panel hover:border-accent flex items-center gap-2 px-4 py-3 transition hover:shadow-sm
-						{terminating ? 'opacity-60' : ''}"
-				>
-					<span class="min-w-0 flex-1 truncate font-mono text-sm font-medium">{ns.name}</span>
-					{#if terminating}
-						<Badge tone="amber">terminating</Badge>
-					{/if}
-				</a>
-			</li>
-		{/each}
-	</ul>
-{/if}
+<DataTable
+	{columns}
+	rows={namespaces}
+	rowKey={(ns) => ns.name}
+	noun="namespaces"
+	search={(ns) => `${ns.name} ${Object.entries(ns.labels).map(([k, v]) => `${k}: ${v}`).join(' ')}`}
+	defaultSort={{ key: 'name' }}
+>
+	{#snippet row(ns)}
+		<td class="px-4 py-2">
+			<a href="/ns/{ns.name}" class="hover:text-accent font-mono font-medium">{ns.name}</a>
+		</td>
+		<td class="px-4 py-2">
+			{#if ns.phase === 'Terminating'}
+				<Badge tone="amber">terminating</Badge>
+			{:else}
+				<Badge tone="green">active</Badge>
+			{/if}
+		</td>
+		<td class="px-4 py-2">
+			{#if labelPairs(ns).length === 0}
+				<span class="text-ink-subtle text-xs">-</span>
+			{:else}
+				<div class="flex flex-wrap gap-1">
+					{#each labelPairs(ns) as [key, value] (key)}
+						<span
+							class="rounded bg-surface-muted text-ink-muted px-1.5 py-0.5 font-mono text-badge"
+							title="{key}: {value}"
+						>
+							{key}: {value}
+						</span>
+					{/each}
+				</div>
+			{/if}
+		</td>
+		<td
+			class="text-ink-muted px-4 py-2 text-right tabular-nums"
+			title={ns.createdAt?.toLocaleString() ?? ''}
+		>
+			{formatAge(ns.createdAt)}
+		</td>
+	{/snippet}
+
+	{#snippet empty()}
+		<EmptyState>No namespaces in this cluster.</EmptyState>
+	{/snippet}
+</DataTable>
 
 {#if creating}
 	<Modal title="New namespace" dismissible={!busy} onclose={() => !busy && (creating = false)}>
