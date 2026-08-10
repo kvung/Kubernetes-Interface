@@ -85,11 +85,6 @@
 		return parts.length > 0 ? parts.join(', ') : 'All ready';
 	});
 
-	function health(healthy: number, total: number) {
-		if (total === 0) return 'neutral' as const;
-		return healthy === total ? ('ok' as const) : ('error' as const);
-	}
-
 	const columns: TableColumn<ClusterEvent>[] = [
 		{ key: 'type', label: 'Type', sortValue: (e) => e.type },
 		{ key: 'reason', label: 'Reason', sortValue: (e) => e.reason },
@@ -115,7 +110,6 @@
 		detail={overview.nodes.healthy === overview.nodes.total
 			? 'All ready'
 			: `${overview.nodes.total - overview.nodes.healthy} not ready`}
-		tone={health(overview.nodes.healthy, overview.nodes.total)}
 		href="/nodes"
 		icon={Server}
 	/>
@@ -132,7 +126,6 @@
 		label="Pods"
 		value="{overview.pods.ready}/{overview.pods.total}"
 		detail={podsDetail}
-		tone={overview.pods.failing > 0 ? 'error' : overview.pods.notReady > 0 ? 'warn' : 'ok'}
 		href="/pods"
 		icon={Box}
 	/>
@@ -141,7 +134,6 @@
 		label="Deployments"
 		value="{overview.deployments.healthy}/{overview.deployments.total}"
 		detail="Available"
-		tone={health(overview.deployments.healthy, overview.deployments.total)}
 		href="/deployments"
 		icon={Layers}
 	/>
@@ -150,7 +142,6 @@
 		label="Stateful Sets"
 		value="{overview.statefulSets.healthy}/{overview.statefulSets.total}"
 		detail="Ready"
-		tone={health(overview.statefulSets.healthy, overview.statefulSets.total)}
 		href="/statefulsets"
 		icon={Database}
 	/>
@@ -159,7 +150,6 @@
 		label="Daemon Sets"
 		value="{overview.daemonSets.healthy}/{overview.daemonSets.total}"
 		detail="Ready on all nodes"
-		tone={health(overview.daemonSets.healthy, overview.daemonSets.total)}
 		href="/daemonsets"
 		icon={Cpu}
 	/>
@@ -168,7 +158,6 @@
 		label="Warnings"
 		value={String(overview.warnings)}
 		detail="Recent events"
-		tone={overview.warnings > 0 ? 'warn' : 'ok'}
 		icon={TriangleAlert}
 	/>
 </div>

@@ -1,24 +1,15 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
-	import type { StatusTone } from '$lib/types';
 
 	type Props = {
 		label: string;
 		value: string;
 		detail?: string;
-		tone?: StatusTone;
 		href?: string;
 		icon?: Component;
 	};
 
-	let { label, value, detail, tone = 'neutral', href, icon: Icon }: Props = $props();
-
-	const ACCENT = {
-		ok: 'text-ok',
-		warn: 'text-amber-600 dark:text-amber-400',
-		error: 'text-danger',
-		neutral: 'text-ink'
-	};
+	let { label, value, detail, href, icon: Icon }: Props = $props();
 </script>
 
 <svelte:element
@@ -33,7 +24,7 @@
 		{/if}
 	</div>
 
-	<div class="mt-1.5 text-2xl font-semibold tabular-nums {ACCENT[tone]}">{value}</div>
+	<div class="text-ink mt-1.5 text-2xl font-semibold tabular-nums">{value}</div>
 
 	{#if detail}
 		<div class="text-ink-muted mt-0.5 text-xs">{detail}</div>
