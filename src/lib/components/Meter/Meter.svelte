@@ -15,15 +15,15 @@
 </script>
 
 {#if unavailable}
-	<span class="text-ink-subtle text-xs">-</span>
+	<span class="text-xs text-ink-subtle">-</span>
 {:else}
 	<div class="flex items-center gap-2">
-		<div class="bg-surface-muted h-1.5 w-16 shrink-0 overflow-hidden rounded-full">
+		<div class="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-surface-muted">
 			<div class="h-full rounded-full {tone}" style="width: {pct}%"></div>
 		</div>
 		<span class="text-xs tabular-nums">{pct}%</span>
 		{#if label}
-			<span class="text-ink-subtle text-xs">{label}</span>
+			<span class="text-xs text-ink-subtle">{label}</span>
 		{/if}
 	</div>
 {/if}

@@ -1,1 +1,1 @@
-export { default } from "./StatusTile.svelte";
+export { default } from './StatusTile.svelte';

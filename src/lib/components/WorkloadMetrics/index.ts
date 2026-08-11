@@ -1,1 +1,1 @@
-export { default } from "./WorkloadMetrics.svelte";
+export { default } from './WorkloadMetrics.svelte';

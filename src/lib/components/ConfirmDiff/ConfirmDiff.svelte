@@ -78,7 +78,7 @@
 						title={shown ? 'Hide value' : 'Reveal value'}
 						aria-label="{shown ? 'Hide' : 'Reveal'} value for {change.key}"
 						aria-pressed={shown}
-						class="text-ink-subtle hover:text-ink hover:bg-surface-muted rounded p-1 transition"
+						class="rounded p-1 text-ink-subtle transition hover:bg-surface-muted hover:text-ink"
 					>
 						{#if shown}
 							<EyeOff size={16} aria-hidden="true" />
@@ -99,7 +99,7 @@
 					{/if}
 					{#if change.kind !== 'removed'}
 						<div class="flex gap-2">
-							<span class="text-ok shrink-0">+</span>
+							<span class="shrink-0 text-ok">+</span>
 							<span class="break-all whitespace-pre-wrap">
 								{display(change.after, change.key)}
 							</span>

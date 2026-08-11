@@ -29,7 +29,7 @@
 			: 'text-ink-subtle'}"
 	>
 		{#if state.rolling}
-			<span class="bg-accent inline-block size-1.5 animate-pulse rounded-full" aria-hidden="true"
+			<span class="inline-block size-1.5 animate-pulse rounded-full bg-accent" aria-hidden="true"
 			></span>
 		{/if}
 		{state.message}

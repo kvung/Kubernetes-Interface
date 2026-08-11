@@ -125,7 +125,7 @@
 	{/snippet}
 
 	{#snippet actions()}
-		<label class="text-ink-muted flex items-center gap-2 text-sm">
+		<label class="flex items-center gap-2 text-sm text-ink-muted">
 			<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
 			Auto-refresh every 5s
 		</label>
@@ -135,23 +135,23 @@
 		<td class="px-4 py-2">
 			<a
 				href="/deployments/{deployment.namespace}/{deployment.name}"
-				class="hover:text-accent font-mono text-sm font-medium"
+				class="font-mono text-sm font-medium hover:text-accent"
 			>
 				{deployment.name}
 			</a>
 		</td>
 		<td class="px-4 py-2">
-			<a href="/ns/{deployment.namespace}" class="hover:text-accent font-mono text-sm">
+			<a href="/ns/{deployment.namespace}" class="font-mono text-sm hover:text-accent">
 				{deployment.namespace}
 			</a>
 		</td>
 		<td class="px-4 py-2">
 			{#if deployment.images.length === 0}
-				<span class="text-ink-subtle text-xs">-</span>
+				<span class="text-xs text-ink-subtle">-</span>
 			{:else}
 				<div class="max-w-88 space-y-0.5">
 					{#each deployment.images as image (image)}
-						<div class="text-ink-muted truncate font-mono text-xs" title={image}>{image}</div>
+						<div class="truncate font-mono text-xs text-ink-muted" title={image}>{image}</div>
 					{/each}
 				</div>
 			{/if}
@@ -161,14 +161,14 @@
 			<Badge tone={BADGE_TONE[deployment.tone]} title={described.hint}>{described.label}</Badge>
 		</td>
 		<td class="px-4 py-2 tabular-nums">
-			<span class={deployment.ready < deployment.desired ? 'text-danger font-semibold' : ''}>
+			<span class={deployment.ready < deployment.desired ? 'font-semibold text-danger' : ''}>
 				{deployment.ready}/{deployment.desired}
 			</span>
 		</td>
-		<td class="text-ink-muted px-4 py-2 tabular-nums">{deployment.updated}</td>
-		<td class="text-ink-muted px-4 py-2 tabular-nums">{deployment.available}</td>
+		<td class="px-4 py-2 text-ink-muted tabular-nums">{deployment.updated}</td>
+		<td class="px-4 py-2 text-ink-muted tabular-nums">{deployment.available}</td>
 		<td
-			class="text-ink-muted px-4 py-2 text-right tabular-nums"
+			class="px-4 py-2 text-right text-ink-muted tabular-nums"
 			title={deployment.lastRolloutAt?.toLocaleString() ?? ''}
 		>
 			{formatAge(deployment.lastRolloutAt)}

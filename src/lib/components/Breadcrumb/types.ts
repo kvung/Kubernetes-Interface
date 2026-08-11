@@ -1,5 +1,5 @@
 export type Crumb = {
-  label: string;
-  href: string;
-  mono?: boolean;
+	label: string;
+	href: string;
+	mono?: boolean;
 };

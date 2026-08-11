@@ -35,12 +35,12 @@
 	{onclose}
 	oncancel={(e) => !dismissible && e.preventDefault()}
 	onclick={(e) => dismissible && e.target === dialog && dialog?.close()}
-	class="{width} panel text-ink backdrop:bg-scrim m-auto p-0"
+	class="{width} panel m-auto p-0 text-ink backdrop:bg-scrim"
 >
-	<div class="border-line border-b px-5 py-4">
+	<div class="border-b border-line px-5 py-4">
 		<h2 class="text-base font-semibold">{title}</h2>
 		{#if subtitle}
-			<p class="text-ink-muted mt-1 text-sm">{@render subtitle()}</p>
+			<p class="mt-1 text-sm text-ink-muted">{@render subtitle()}</p>
 		{/if}
 	</div>
 
@@ -51,7 +51,7 @@
 	</div>
 
 	{#if footer}
-		<div class="border-line flex justify-end gap-2 border-t px-5 py-3">
+		<div class="flex justify-end gap-2 border-t border-line px-5 py-3">
 			{@render footer()}
 		</div>
 	{/if}

@@ -60,9 +60,7 @@
 		}
 	]);
 
-	const labelPairs = $derived(
-		Object.entries(pod.labels).sort(([a], [b]) => a.localeCompare(b))
-	);
+	const labelPairs = $derived(Object.entries(pod.labels).sort(([a], [b]) => a.localeCompare(b)));
 
 	const annotationPairs = $derived(
 		Object.entries(pod.annotations).sort(([a], [b]) => a.localeCompare(b))
@@ -102,14 +100,14 @@
 			<h1 class="font-mono text-xl font-semibold">{name}</h1>
 			<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}>{pod.status}</Badge>
 		</div>
-		<p class="text-ink-subtle mt-1 text-xs">
+		<p class="mt-1 text-xs text-ink-subtle">
 			{pod.readyCount}/{pod.totalContainers} ready · {pod.restarts}
 			{pod.restarts === 1 ? 'restart' : 'restarts'} · started {formatAge(pod.startTime)} ago
 		</p>
 	</div>
 
 	<div class="flex items-center gap-3">
-		<label class="text-ink-muted flex items-center gap-2 text-sm">
+		<label class="flex items-center gap-2 text-sm text-ink-muted">
 			<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
 			Auto-refresh
 		</label>
@@ -132,65 +130,65 @@
 		<h2 class="mb-3 text-sm font-semibold">Overview</h2>
 
 		<Card>
-			<dl class="divide-line divide-y">
-			{#each overview as item (item.label)}
+			<dl class="divide-y divide-line">
+				{#each overview as item (item.label)}
+					<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
+						<dt class="text-sm text-ink-subtle">{item.label}</dt>
+						<dd class="min-w-0 font-mono text-sm break-all">
+							{#if item.href}
+								<a href={item.href} class="hover:text-accent">{item.value}</a>
+							{:else}
+								{item.value}
+							{/if}
+						</dd>
+					</div>
+				{/each}
+
 				<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-					<dt class="text-ink-subtle text-sm">{item.label}</dt>
-					<dd class="min-w-0 font-mono text-sm break-all">
-						{#if item.href}
-							<a href={item.href} class="hover:text-accent">{item.value}</a>
+					<dt class="text-sm text-ink-subtle">Labels</dt>
+					<dd class="min-w-0">
+						{#if labelPairs.length === 0}
+							<span class="font-mono text-sm text-ink-subtle">-</span>
 						{:else}
-							{item.value}
+							<div class="flex flex-wrap gap-1">
+								{#each labelPairs as [key, value] (key)}
+									<span
+										class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-badge text-ink-muted"
+									>
+										{key}: {value}
+									</span>
+								{/each}
+							</div>
 						{/if}
 					</dd>
 				</div>
-			{/each}
 
-			<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-				<dt class="text-ink-subtle text-sm">Labels</dt>
-				<dd class="min-w-0">
-					{#if labelPairs.length === 0}
-						<span class="text-ink-subtle font-mono text-sm">-</span>
-					{:else}
-						<div class="flex flex-wrap gap-1">
-							{#each labelPairs as [key, value] (key)}
-								<span
-									class="bg-surface-muted text-ink-muted text-badge rounded px-1.5 py-0.5 font-mono"
-								>
-									{key}: {value}
-								</span>
-							{/each}
-						</div>
-					{/if}
-				</dd>
-			</div>
-
-			<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-				<dt class="text-ink-subtle text-sm">Annotations</dt>
-				<dd class="min-w-0">
-					{#if annotationPairs.length === 0}
-						<span class="text-ink-subtle font-mono text-sm">-</span>
-					{:else}
-						<div class="flex flex-wrap gap-1">
-							{#each annotationPairs as [key, value] (key)}
-								<span
-									class="bg-surface-muted text-ink-muted text-badge rounded px-1.5 py-0.5 font-mono break-all"
-									title="{key}: {value}"
-								>
-									{key}: {value}
-								</span>
-							{/each}
-						</div>
-					{/if}
-				</dd>
-			</div>
+				<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
+					<dt class="text-sm text-ink-subtle">Annotations</dt>
+					<dd class="min-w-0">
+						{#if annotationPairs.length === 0}
+							<span class="font-mono text-sm text-ink-subtle">-</span>
+						{:else}
+							<div class="flex flex-wrap gap-1">
+								{#each annotationPairs as [key, value] (key)}
+									<span
+										class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-badge break-all text-ink-muted"
+										title="{key}: {value}"
+									>
+										{key}: {value}
+									</span>
+								{/each}
+							</div>
+						{/if}
+					</dd>
+				</div>
 			</dl>
 		</Card>
 	</section>
 
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
-			Tolerations <span class="text-ink-subtle font-normal">({pod.tolerations.length})</span>
+			Tolerations <span class="font-normal text-ink-subtle">({pod.tolerations.length})</span>
 		</h2>
 
 		<DataTable
@@ -218,7 +216,7 @@
 
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
-			Containers <span class="text-ink-subtle font-normal">({pod.containers.length})</span>
+			Containers <span class="font-normal text-ink-subtle">({pod.containers.length})</span>
 		</h2>
 
 		<DataTable
@@ -235,16 +233,16 @@
 						<Badge>init</Badge>
 					{/if}
 					{#if container.ports.length > 0}
-						<div class="text-ink-subtle mt-0.5 font-mono text-xs">
+						<div class="mt-0.5 font-mono text-xs text-ink-subtle">
 							{container.ports.join(', ')}
 						</div>
 					{/if}
 				</td>
-				<td class="text-ink-muted px-4 py-2 font-mono text-xs">{container.image}</td>
+				<td class="px-4 py-2 font-mono text-xs text-ink-muted">{container.image}</td>
 				<td class="px-4 py-2">
 					<Badge tone={BADGE_TONE[container.tone]}>{container.state}</Badge>
 					{#if container.lastTerminated}
-						<div class="text-ink-subtle mt-0.5 text-xs">
+						<div class="mt-0.5 text-xs text-ink-subtle">
 							last: {container.lastTerminated.reason}
 							{#if container.lastTerminated.exitCode !== null}
 								(exit {container.lastTerminated.exitCode})
@@ -253,7 +251,7 @@
 					{/if}
 				</td>
 				<td class="px-4 py-2">
-					<span class={container.ready ? 'text-ok' : 'text-danger font-semibold'}>
+					<span class={container.ready ? 'text-ok' : 'font-semibold text-danger'}>
 						{container.ready ? 'yes' : 'no'}
 					</span>
 				</td>
@@ -265,7 +263,7 @@
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
 			Events
-			<span class="text-ink-subtle font-normal">({events.length})</span>
+			<span class="font-normal text-ink-subtle">({events.length})</span>
 			{#if warnings > 0}
 				<Badge tone="red">{warnings} warning{warnings === 1 ? '' : 's'}</Badge>
 			{/if}
@@ -285,11 +283,11 @@
 					<Badge tone={event.type === 'Warning' ? 'red' : 'neutral'}>{event.type}</Badge>
 				</td>
 				<td class="px-4 py-2 font-medium">{event.reason}</td>
-				<td class="text-ink-muted px-4 py-2 text-xs">{event.message}</td>
-				<td class="text-ink-subtle px-4 py-2 text-xs">{event.source}</td>
+				<td class="px-4 py-2 text-xs text-ink-muted">{event.message}</td>
+				<td class="px-4 py-2 text-xs text-ink-subtle">{event.source}</td>
 				<td class="px-4 py-2 text-right tabular-nums">{event.count}</td>
 				<td
-					class="text-ink-muted px-4 py-2 text-right tabular-nums"
+					class="px-4 py-2 text-right text-ink-muted tabular-nums"
 					title="first seen {event.firstAt?.toLocaleString() ?? '-'}"
 				>
 					{formatAge(event.lastAt)}

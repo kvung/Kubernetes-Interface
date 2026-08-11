@@ -11,7 +11,13 @@
 	} from '$components';
 	import type { TableColumn } from '$components';
 	import { deleteNamespace, listContexts, listPods, listSecrets } from '$remote';
-	import { describePodStatus, formatAge, formatBytes, isSystemNamespace, startQueries } from '$utils';
+	import {
+		describePodStatus,
+		formatAge,
+		formatBytes,
+		isSystemNamespace,
+		startQueries
+	} from '$utils';
 	import type { PodInfo, StatusTone } from '$lib/types';
 
 	const namespace = $derived(page.params.namespace!);
@@ -99,7 +105,7 @@
 
 <section class="mb-8">
 	<h2 class="mb-3 text-sm font-semibold">
-		Pods <span class="text-ink-subtle font-normal">({pods.length})</span>
+		Pods <span class="font-normal text-ink-subtle">({pods.length})</span>
 	</h2>
 
 	<DataTable
@@ -113,27 +119,28 @@
 	>
 		{#snippet row(pod)}
 			<td class="px-4 py-2">
-				<a href="/pods/{namespace}/{pod.name}" class="hover:text-accent font-mono font-medium">
+				<a href="/pods/{namespace}/{pod.name}" class="font-mono font-medium hover:text-accent">
 					{pod.name}
 				</a>
 			</td>
 			<td class="px-4 py-2">
-				<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}>{pod.status}</Badge>
+				<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}>{pod.status}</Badge
+				>
 			</td>
 			<td class="px-4 py-2 tabular-nums">
-				<span class={pod.readyCount < pod.totalContainers ? 'text-danger font-semibold' : ''}>
+				<span class={pod.readyCount < pod.totalContainers ? 'font-semibold text-danger' : ''}>
 					{pod.readyCount}/{pod.totalContainers}
 				</span>
 			</td>
 			<td class="px-4 py-2 tabular-nums">
 				<span class={pod.restarts > 0 ? 'text-ink' : 'text-ink-subtle'}>{pod.restarts}</span>
 				{#if pod.lastRestartAt}
-					<span class="text-ink-subtle text-xs">({formatAge(pod.lastRestartAt)} ago)</span>
+					<span class="text-xs text-ink-subtle">({formatAge(pod.lastRestartAt)} ago)</span>
 				{/if}
 			</td>
-			<td class="text-ink-muted px-4 py-2 font-mono text-xs">{pod.podIP ?? '-'}</td>
+			<td class="px-4 py-2 font-mono text-xs text-ink-muted">{pod.podIP ?? '-'}</td>
 			<td
-				class="text-ink-muted px-4 py-2 text-right tabular-nums"
+				class="px-4 py-2 text-right text-ink-muted tabular-nums"
 				title={pod.createdAt?.toLocaleString() ?? ''}
 			>
 				{formatAge(pod.createdAt)}
@@ -147,7 +154,7 @@
 </section>
 
 <h2 class="mb-3 text-sm font-semibold">
-	Secrets <span class="text-ink-subtle font-normal">({secrets.length})</span>
+	Secrets <span class="font-normal text-ink-subtle">({secrets.length})</span>
 </h2>
 
 {#if noiseCount > 0}
@@ -161,14 +168,12 @@
 {#if shown.length === 0}
 	<EmptyState>No secrets to show.</EmptyState>
 {:else}
-	<ul
-		class="panel divide-line divide-y overflow-hidden"
-	>
+	<ul class="panel divide-y divide-line overflow-hidden">
 		{#each shown as secret (secret.name)}
 			<li>
 				<a
 					href="/ns/{namespace}/secrets/{secret.name}"
-					class="hover:bg-surface-muted flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 transition"
+					class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 transition hover:bg-surface-muted"
 				>
 					<div class="min-w-0">
 						<div class="flex items-center gap-2">

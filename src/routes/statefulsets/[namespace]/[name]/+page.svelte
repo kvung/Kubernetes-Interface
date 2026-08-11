@@ -126,7 +126,9 @@
 	const annotationPairs = $derived(
 		Object.entries(set.annotations).sort(([a], [b]) => a.localeCompare(b))
 	);
-	const selectorPairs = $derived(Object.entries(set.selector).sort(([a], [b]) => a.localeCompare(b)));
+	const selectorPairs = $derived(
+		Object.entries(set.selector).sort(([a], [b]) => a.localeCompare(b))
+	);
 
 	const overview = $derived([
 		{ label: 'Namespace', value: set.namespace, href: `/ns/${set.namespace}` },
@@ -225,7 +227,7 @@
 			<h1 class="font-mono text-xl font-semibold">{name}</h1>
 			<Badge tone={BADGE_TONE[set.tone]}>{set.status}</Badge>
 		</div>
-		<p class="text-ink-subtle mt-1 text-xs">
+		<p class="mt-1 text-xs text-ink-subtle">
 			{set.ready}/{set.desired} ready · {set.updateStrategy} · created {formatAge(set.createdAt)} ago
 		</p>
 	</div>
@@ -237,7 +239,7 @@
 		</Button>
 		<Button size="sm" tone="danger" onclick={() => (confirmRestart = true)}>Restart</Button>
 
-		<label class="text-ink-muted ml-2 flex items-center gap-2 text-sm">
+		<label class="ml-2 flex items-center gap-2 text-sm text-ink-muted">
 			<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
 			Auto-refresh
 		</label>
@@ -260,10 +262,10 @@
 		<h2 class="mb-3 text-sm font-semibold">Overview</h2>
 
 		<Card>
-			<dl class="divide-line divide-y">
+			<dl class="divide-y divide-line">
 				{#each overview as item (item.label)}
 					<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-						<dt class="text-ink-subtle text-sm">{item.label}</dt>
+						<dt class="text-sm text-ink-subtle">{item.label}</dt>
 						<dd class="min-w-0 font-mono text-sm break-all">
 							{#if item.href}
 								<a href={item.href} class="hover:text-accent">{item.value}</a>
@@ -275,15 +277,15 @@
 				{/each}
 
 				<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-					<dt class="text-ink-subtle text-sm">Selector</dt>
+					<dt class="text-sm text-ink-subtle">Selector</dt>
 					<dd class="min-w-0">
 						{#if selectorPairs.length === 0}
-							<span class="text-ink-subtle font-mono text-sm">-</span>
+							<span class="font-mono text-sm text-ink-subtle">-</span>
 						{:else}
 							<div class="flex flex-wrap gap-1">
 								{#each selectorPairs as [key, value] (key)}
 									<span
-										class="bg-surface-muted text-ink-muted text-badge rounded px-1.5 py-0.5 font-mono"
+										class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-badge text-ink-muted"
 									>
 										{key}: {value}
 									</span>
@@ -294,15 +296,15 @@
 				</div>
 
 				<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-					<dt class="text-ink-subtle text-sm">Labels</dt>
+					<dt class="text-sm text-ink-subtle">Labels</dt>
 					<dd class="min-w-0">
 						{#if labelPairs.length === 0}
-							<span class="text-ink-subtle font-mono text-sm">-</span>
+							<span class="font-mono text-sm text-ink-subtle">-</span>
 						{:else}
 							<div class="flex flex-wrap gap-1">
 								{#each labelPairs as [key, value] (key)}
 									<span
-										class="bg-surface-muted text-ink-muted text-badge rounded px-1.5 py-0.5 font-mono break-all"
+										class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-badge break-all text-ink-muted"
 									>
 										{key}: {value}
 									</span>
@@ -313,15 +315,15 @@
 				</div>
 
 				<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-					<dt class="text-ink-subtle text-sm">Annotations</dt>
+					<dt class="text-sm text-ink-subtle">Annotations</dt>
 					<dd class="min-w-0">
 						{#if annotationPairs.length === 0}
-							<span class="text-ink-subtle font-mono text-sm">-</span>
+							<span class="font-mono text-sm text-ink-subtle">-</span>
 						{:else}
 							<div class="flex flex-wrap gap-1">
 								{#each annotationPairs as [key, value] (key)}
 									<span
-										class="bg-surface-muted text-ink-muted text-badge rounded px-1.5 py-0.5 font-mono break-all"
+										class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-badge break-all text-ink-muted"
 										title="{key}: {value}"
 									>
 										{key}: {value}
@@ -338,7 +340,7 @@
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
 			Volume claim templates
-			<span class="text-ink-subtle font-normal">({set.volumeClaims.length})</span>
+			<span class="font-normal text-ink-subtle">({set.volumeClaims.length})</span>
 		</h2>
 
 		<DataTable
@@ -351,18 +353,18 @@
 			{#snippet row(claim)}
 				<td class="px-4 py-2 font-mono text-sm">{claim.name}</td>
 				<td class="px-4 py-2 font-mono text-xs">{claim.storage ?? '-'}</td>
-				<td class="text-ink-muted px-4 py-2 text-xs">
+				<td class="px-4 py-2 text-xs text-ink-muted">
 					{claim.accessModes.length > 0 ? claim.accessModes.join(', ') : '-'}
 				</td>
-				<td class="text-ink-muted px-4 py-2 font-mono text-xs">
+				<td class="px-4 py-2 font-mono text-xs text-ink-muted">
 					{claim.storageClass ?? 'default'}
 				</td>
 			{/snippet}
 
 			{#snippet empty()}
 				<EmptyState>
-					No volume claim templates. This stateful set uses stable pod identity without
-					per-pod persistent storage.
+					No volume claim templates. This stateful set uses stable pod identity without per-pod
+					persistent storage.
 				</EmptyState>
 			{/snippet}
 		</DataTable>
@@ -370,7 +372,7 @@
 
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
-			Conditions <span class="text-ink-subtle font-normal">({set.conditions.length})</span>
+			Conditions <span class="font-normal text-ink-subtle">({set.conditions.length})</span>
 		</h2>
 
 		<DataTable
@@ -386,16 +388,16 @@
 					<Badge tone={condition.healthy ? 'green' : 'red'}>{condition.status}</Badge>
 				</td>
 				<td class="px-4 py-2 text-xs">{condition.reason ?? '-'}</td>
-				<td class="text-ink-muted px-4 py-2 text-xs">{condition.message ?? '-'}</td>
-				<td class="text-ink-muted px-4 py-2 text-right tabular-nums">
+				<td class="px-4 py-2 text-xs text-ink-muted">{condition.message ?? '-'}</td>
+				<td class="px-4 py-2 text-right text-ink-muted tabular-nums">
 					{formatAge(condition.lastUpdateAt)}
 				</td>
 			{/snippet}
 
 			{#snippet empty()}
 				<EmptyState>
-					No conditions reported. Stateful sets only publish conditions in specific
-					failure scenarios.
+					No conditions reported. Stateful sets only publish conditions in specific failure
+					scenarios.
 				</EmptyState>
 			{/snippet}
 		</DataTable>
@@ -403,7 +405,7 @@
 
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
-			Pods <span class="text-ink-subtle font-normal">({pods.length})</span>
+			Pods <span class="font-normal text-ink-subtle">({pods.length})</span>
 		</h2>
 
 		<DataTable
@@ -416,7 +418,7 @@
 		>
 			{#snippet row(pod)}
 				<td class="px-4 py-2">
-					<a href="/pods/{namespace}/{pod.name}" class="hover:text-accent font-mono font-medium">
+					<a href="/pods/{namespace}/{pod.name}" class="font-mono font-medium hover:text-accent">
 						{pod.name}
 					</a>
 				</td>
@@ -426,22 +428,22 @@
 					</Badge>
 				</td>
 				<td class="px-4 py-2 tabular-nums">
-					<span class={pod.readyCount < pod.totalContainers ? 'text-danger font-semibold' : ''}>
+					<span class={pod.readyCount < pod.totalContainers ? 'font-semibold text-danger' : ''}>
 						{pod.readyCount}/{pod.totalContainers}
 					</span>
 				</td>
 				<td class="px-4 py-2 tabular-nums">
 					<span class={pod.restarts > 0 ? 'text-ink' : 'text-ink-subtle'}>{pod.restarts}</span>
 				</td>
-				<td class="text-ink-muted px-4 py-2 font-mono text-xs">{pod.podIP ?? '-'}</td>
-				<td class="text-ink-subtle px-4 py-2 font-mono text-xs">
+				<td class="px-4 py-2 font-mono text-xs text-ink-muted">{pod.podIP ?? '-'}</td>
+				<td class="px-4 py-2 font-mono text-xs text-ink-subtle">
 					{#if pod.node}
 						<a href="/nodes/{pod.node}" class="hover:text-accent">{pod.node}</a>
 					{:else}
 						-
 					{/if}
 				</td>
-				<td class="text-ink-muted px-4 py-2 text-right tabular-nums">
+				<td class="px-4 py-2 text-right text-ink-muted tabular-nums">
 					{formatAge(pod.createdAt)}
 				</td>
 			{/snippet}
@@ -454,7 +456,7 @@
 
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
-			Container spec <span class="text-ink-subtle font-normal">({set.containers.length})</span>
+			Container spec <span class="font-normal text-ink-subtle">({set.containers.length})</span>
 		</h2>
 
 		<DataTable
@@ -471,19 +473,19 @@
 						<Badge>init</Badge>
 					{/if}
 				</td>
-				<td class="text-ink-muted max-w-[20rem] px-4 py-2">
+				<td class="max-w-[20rem] px-4 py-2 text-ink-muted">
 					<div class="truncate font-mono text-xs" title={container.image}>{container.image}</div>
 				</td>
-				<td class="text-ink-muted px-4 py-2 text-xs">{container.imagePullPolicy}</td>
-				<td class="text-ink-muted px-4 py-2 font-mono text-xs">
+				<td class="px-4 py-2 text-xs text-ink-muted">{container.imagePullPolicy}</td>
+				<td class="px-4 py-2 font-mono text-xs text-ink-muted">
 					{container.ports.length > 0 ? container.ports.join(', ') : '-'}
 				</td>
-				<td class="text-ink-muted px-4 py-2 text-xs">
+				<td class="px-4 py-2 text-xs text-ink-muted">
 					{#each resourceLines(container) as line (line)}
 						<div>{line}</div>
 					{/each}
 				</td>
-				<td class="text-ink-muted px-4 py-2 text-xs">
+				<td class="px-4 py-2 text-xs text-ink-muted">
 					{#if container.probes.length === 0}
 						-
 					{:else}
@@ -498,7 +500,7 @@
 
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
-			Revision history <span class="text-ink-subtle font-normal">({set.revisions.length})</span>
+			Revision history <span class="font-normal text-ink-subtle">({set.revisions.length})</span>
 		</h2>
 
 		<DataTable
@@ -519,9 +521,9 @@
 						<Badge tone="amber">rolling out</Badge>
 					{/if}
 				</td>
-				<td class="text-ink-muted max-w-88 px-4 py-2">
+				<td class="max-w-88 px-4 py-2 text-ink-muted">
 					{#if revision.images.length === 0}
-						<span class="text-ink-subtle text-xs">-</span>
+						<span class="text-xs text-ink-subtle">-</span>
 					{:else}
 						{#each revision.images as image (image)}
 							<div class="truncate font-mono text-xs" title={image}>{image}</div>
@@ -529,7 +531,7 @@
 					{/if}
 				</td>
 				<td
-					class="text-ink-muted px-4 py-2 text-right tabular-nums"
+					class="px-4 py-2 text-right text-ink-muted tabular-nums"
 					title={revision.createdAt?.toLocaleString() ?? ''}
 				>
 					{formatAge(revision.createdAt)}
@@ -550,7 +552,7 @@
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
 			Events
-			<span class="text-ink-subtle font-normal">({events.length})</span>
+			<span class="font-normal text-ink-subtle">({events.length})</span>
 			{#if warnings > 0}
 				<Badge tone="red">{warnings} warning{warnings === 1 ? '' : 's'}</Badge>
 			{/if}
@@ -570,10 +572,10 @@
 					<Badge tone={event.type === 'Warning' ? 'red' : 'neutral'}>{event.type}</Badge>
 				</td>
 				<td class="px-4 py-2 font-medium">{event.reason}</td>
-				<td class="text-ink-muted px-4 py-2 text-xs">{event.message}</td>
-				<td class="text-ink-subtle px-4 py-2 text-xs">{event.source}</td>
+				<td class="px-4 py-2 text-xs text-ink-muted">{event.message}</td>
+				<td class="px-4 py-2 text-xs text-ink-subtle">{event.source}</td>
 				<td class="px-4 py-2 text-right tabular-nums">{event.count}</td>
-				<td class="text-ink-muted px-4 py-2 text-right tabular-nums">
+				<td class="px-4 py-2 text-right text-ink-muted tabular-nums">
 					{formatAge(event.lastAt)}
 				</td>
 			{/snippet}

@@ -108,7 +108,7 @@
 	{/snippet}
 
 	{#snippet actions()}
-		<label class="text-ink-muted flex items-center gap-2 text-sm">
+		<label class="flex items-center gap-2 text-sm text-ink-muted">
 			<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
 			Auto-refresh every 5s
 		</label>
@@ -116,30 +116,29 @@
 
 	{#snippet row(pod)}
 		<td class="px-4 py-2">
-			<a
-				href="/pods/{pod.namespace}/{pod.name}"
-				class="hover:text-accent font-mono font-medium">{pod.name}</a
+			<a href="/pods/{pod.namespace}/{pod.name}" class="font-mono font-medium hover:text-accent"
+				>{pod.name}</a
 			>
 		</td>
 		<td class="px-4 py-2">
-			<a href="/ns/{pod.namespace}" class="hover:text-accent font-mono">{pod.namespace}</a>
+			<a href="/ns/{pod.namespace}" class="font-mono hover:text-accent">{pod.namespace}</a>
 		</td>
 		<td class="px-4 py-2">
 			<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}>{pod.status}</Badge>
 		</td>
 		<td class="px-4 py-2 tabular-nums">
-			<span class={pod.readyCount < pod.totalContainers ? 'text-danger font-semibold' : ''}>
+			<span class={pod.readyCount < pod.totalContainers ? 'font-semibold text-danger' : ''}>
 				{pod.readyCount}/{pod.totalContainers}
 			</span>
 		</td>
 		<td class="px-4 py-2 tabular-nums">
 			<span class={pod.restarts > 0 ? 'text-ink' : 'text-ink-subtle'}>{pod.restarts}</span>
 			{#if pod.lastRestartAt}
-				<span class="text-ink-subtle text-xs">({formatAge(pod.lastRestartAt)} ago)</span>
+				<span class="text-xs text-ink-subtle">({formatAge(pod.lastRestartAt)} ago)</span>
 			{/if}
 		</td>
-		<td class="text-ink-muted px-4 py-2 tabular-nums">{formatAge(pod.createdAt)}</td>
-		<td class="text-ink-subtle px-4 py-2 font-mono text-xs">{pod.node ?? '-'}</td>
+		<td class="px-4 py-2 text-ink-muted tabular-nums">{formatAge(pod.createdAt)}</td>
+		<td class="px-4 py-2 font-mono text-xs text-ink-subtle">{pod.node ?? '-'}</td>
 	{/snippet}
 
 	{#snippet empty()}

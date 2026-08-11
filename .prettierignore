@@ -1,0 +1,9 @@
+node_modules
+build
+.svelte-kit
+package
+package-lock.json
+static
+.env
+.env.*
+!.env.example

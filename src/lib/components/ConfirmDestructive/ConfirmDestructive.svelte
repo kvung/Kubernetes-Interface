@@ -58,8 +58,8 @@
 	{/if}
 
 	<label class="mt-4 block">
-		<span class="text-ink-muted text-sm">
-			Type <span class="text-ink font-mono font-semibold">{confirmText}</span> to confirm
+		<span class="text-sm text-ink-muted">
+			Type <span class="font-mono font-semibold text-ink">{confirmText}</span> to confirm
 		</span>
 		<input
 			bind:value={typed}
@@ -74,7 +74,13 @@
 
 	{#snippet footer()}
 		<Button size="lg" onclick={oncancel} disabled={busy}>Cancel</Button>
-		<Button variant="primary" tone="danger" size="lg" disabled={busy || !matches} onclick={onconfirm}>
+		<Button
+			variant="primary"
+			tone="danger"
+			size="lg"
+			disabled={busy || !matches}
+			onclick={onconfirm}
+		>
 			{busy ? busyLabel : confirmLabel}
 		</Button>
 	{/snippet}

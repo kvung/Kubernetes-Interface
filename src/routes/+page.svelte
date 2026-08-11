@@ -1,12 +1,5 @@
 <script lang="ts">
-	import {
-		Badge,
-		Button,
-		DataTable,
-		EmptyState,
-		FilterSelect,
-		StatCard
-	} from '$components';
+	import { Badge, Button, DataTable, EmptyState, FilterSelect, StatCard } from '$components';
 	import type { TableColumn } from '$components';
 	import { Box, Boxes, Cpu, Database, Layers, RefreshCw, Server, TriangleAlert } from '$icons';
 	import { clusterOverview, listClusterEvents } from '$remote';
@@ -193,7 +186,7 @@
 		{/snippet}
 
 		{#snippet actions()}
-			<label class="text-ink-muted flex items-center gap-2 text-sm">
+			<label class="flex items-center gap-2 text-sm text-ink-muted">
 				<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
 				Auto-refresh every 5s
 			</label>
@@ -206,31 +199,31 @@
 			<td class="px-4 py-2 font-medium">{event.reason}</td>
 			<td class="px-4 py-2">
 				{#if event.namespace}
-					<a href="/ns/{event.namespace}" class="hover:text-accent font-mono text-sm">
+					<a href="/ns/{event.namespace}" class="font-mono text-sm hover:text-accent">
 						{event.namespace}
 					</a>
 				{:else}
-					<span class="text-ink-subtle text-xs">-</span>
+					<span class="text-xs text-ink-subtle">-</span>
 				{/if}
 			</td>
 			<td class="px-4 py-2">
 				<div class="max-w-[16rem]">
 					{#if event.href}
-						<a href={event.href} class="hover:text-accent block truncate font-mono text-sm">
+						<a href={event.href} class="block truncate font-mono text-sm hover:text-accent">
 							{event.objectName}
 						</a>
 					{:else}
 						<span class="block truncate font-mono text-sm">{event.objectName}</span>
 					{/if}
-					<div class="text-ink-subtle text-xs">{event.objectKind}</div>
+					<div class="text-xs text-ink-subtle">{event.objectKind}</div>
 				</div>
 			</td>
-			<td class="text-ink-muted px-4 py-2 text-xs">
+			<td class="px-4 py-2 text-xs text-ink-muted">
 				<div class="max-w-[38rem]">{event.message}</div>
 			</td>
-			<td class="text-ink-muted px-4 py-2 text-right tabular-nums">{event.count}</td>
+			<td class="px-4 py-2 text-right text-ink-muted tabular-nums">{event.count}</td>
 			<td
-				class="text-ink-muted px-4 py-2 text-right tabular-nums"
+				class="px-4 py-2 text-right text-ink-muted tabular-nums"
 				title={event.lastAt?.toLocaleString() ?? ''}
 			>
 				{formatAge(event.lastAt)}

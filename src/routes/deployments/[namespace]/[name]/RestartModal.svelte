@@ -28,8 +28,8 @@
 
 	<p class="text-sm">
 		All {desired}
-		{desired === 1 ? 'pod is' : 'pods are'} replaced with new ones running the same image. This does
-		not change the revision.
+		{desired === 1 ? 'pod is' : 'pods are'} replaced with new ones running the same image. This does not
+		change the revision.
 	</p>
 
 	{#snippet footer()}

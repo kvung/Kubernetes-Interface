@@ -35,7 +35,7 @@ export const saveSecret = command(
 	async (input) => {
 		const updated = await secrets.saveSecret(input);
 
-		await getSecret({ namespace: input.namespace, name: input.name }).set(updated);
+		getSecret({ namespace: input.namespace, name: input.name }).set(updated);
 		await findConsumers({ namespace: input.namespace, secretName: input.name }).refresh();
 
 		return updated;

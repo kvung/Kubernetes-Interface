@@ -25,7 +25,7 @@
 
 <div class="flex items-center gap-3">
 	<div
-		class="rounded-control border-line-strong bg-surface flex border p-0.5"
+		class="flex rounded-control border border-line-strong bg-surface p-0.5"
 		role="group"
 		aria-label="Environment"
 	>
@@ -50,6 +50,6 @@
 	</div>
 
 	{#if failure}
-		<span class="text-danger text-xs font-medium">{failure}</span>
+		<span class="text-xs font-medium text-danger">{failure}</span>
 	{/if}
 </div>

@@ -53,9 +53,7 @@
 	let size = $state(untrack(() => pageSize));
 	let requestedPage = $state(1);
 
-	const sizeOptions = $derived(
-		[...new Set([...pageSizeOptions, size])].sort((a, b) => a - b)
-	);
+	const sizeOptions = $derived([...new Set([...pageSizeOptions, size])].sort((a, b) => a - b));
 
 	const sortColumn = $derived(columns.find((c) => c.key === sortKey && c.sortValue));
 
@@ -149,23 +147,24 @@
 {:else}
 	<div class="panel overflow-x-auto">
 		<table class="w-full text-sm">
-			<thead class="text-ink-subtle border-line border-b text-xs">
+			<thead class="border-b border-line text-xs text-ink-subtle">
 				<tr>
 					{#each columns as column (column.key)}
 						<th
 							scope="col"
 							aria-sort={ariaSort(column)}
-							class="font-medium {column.align === 'right' ? 'text-right' : 'text-left'} {column.class ??
-								''}"
+							class="font-medium {column.align === 'right'
+								? 'text-right'
+								: 'text-left'} {column.class ?? ''}"
 						>
 							{#if column.sortValue}
 								<button
 									type="button"
 									onclick={() => toggleSort(column)}
 									title={column.title}
-									class="hover:text-ink flex w-full items-center gap-1 px-4 py-2 transition
+									class="flex w-full items-center gap-1 px-4 py-2 transition hover:text-ink
 										{column.align === 'right' ? 'justify-end' : ''}
-										{sortKey === column.key ? 'text-ink font-semibold' : ''}"
+										{sortKey === column.key ? 'font-semibold text-ink' : ''}"
 								>
 									{column.label}
 									{#if sortKey !== column.key}
@@ -184,9 +183,9 @@
 				</tr>
 			</thead>
 
-			<tbody class="divide-line divide-y">
+			<tbody class="divide-y divide-line">
 				{#each visible as item (rowKey(item))}
-					<tr class="hover:bg-surface-muted transition">
+					<tr class="transition hover:bg-surface-muted">
 						{@render row(item)}
 					</tr>
 				{/each}
@@ -194,7 +193,7 @@
 		</table>
 	</div>
 
-	<div class="text-ink-subtle mt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+	<div class="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-subtle">
 		<span>
 			Showing {firstRow}–{lastRow} of {sorted.length}
 			{noun}
@@ -207,7 +206,7 @@
 					onclick={() => (requestedPage = 1)}
 					disabled={page === 1}
 					aria-label="First page"
-					class="hover:bg-surface-muted hover:text-ink rounded p-1 transition disabled:opacity-30"
+					class="rounded p-1 transition hover:bg-surface-muted hover:text-ink disabled:opacity-30"
 				>
 					<ChevronsLeft size={16} aria-hidden="true" />
 				</button>
@@ -216,7 +215,7 @@
 					onclick={() => (requestedPage = page - 1)}
 					disabled={page === 1}
 					aria-label="Previous page"
-					class="hover:bg-surface-muted hover:text-ink rounded p-1 transition disabled:opacity-30"
+					class="rounded p-1 transition hover:bg-surface-muted hover:text-ink disabled:opacity-30"
 				>
 					<ChevronLeft size={16} aria-hidden="true" />
 				</button>
@@ -228,7 +227,7 @@
 					onclick={() => (requestedPage = page + 1)}
 					disabled={page === totalPages}
 					aria-label="Next page"
-					class="hover:bg-surface-muted hover:text-ink rounded p-1 transition disabled:opacity-30"
+					class="rounded p-1 transition hover:bg-surface-muted hover:text-ink disabled:opacity-30"
 				>
 					<ChevronRight size={16} aria-hidden="true" />
 				</button>
@@ -237,7 +236,7 @@
 					onclick={() => (requestedPage = totalPages)}
 					disabled={page === totalPages}
 					aria-label="Last page"
-					class="hover:bg-surface-muted hover:text-ink rounded p-1 transition disabled:opacity-30"
+					class="rounded p-1 transition hover:bg-surface-muted hover:text-ink disabled:opacity-30"
 				>
 					<ChevronsRight size={16} aria-hidden="true" />
 				</button>

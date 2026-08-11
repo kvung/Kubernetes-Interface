@@ -17,7 +17,10 @@
 		{#each crumbs as crumb, i (crumb.href)}
 			<span class="text-ink-subtle" aria-hidden="true">/</span>
 			{#if i === crumbs.length - 1}
-				<span class="text-ink font-medium {crumb.mono === false ? '' : 'font-mono'}" aria-current="page">
+				<span
+					class="font-medium text-ink {crumb.mono === false ? '' : 'font-mono'}"
+					aria-current="page"
+				>
 					{crumb.label}
 				</span>
 			{:else}

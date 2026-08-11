@@ -96,7 +96,7 @@
 		onclick={toggle}
 		aria-haspopup="listbox"
 		aria-expanded={open}
-		class="field rounded-control flex w-full items-center justify-between gap-3 pr-2.5 text-left"
+		class="field flex w-full items-center justify-between gap-3 rounded-control pr-2.5 text-left"
 	>
 		<span class="min-w-0 truncate">
 			<span class="text-ink-subtle">{label}:</span>
@@ -104,7 +104,7 @@
 				{selected?.label ?? allLabel}
 			</span>
 		</span>
-		<ChevronsUpDown size={14} class="text-ink-subtle shrink-0" aria-hidden="true" />
+		<ChevronsUpDown size={14} class="shrink-0 text-ink-subtle" aria-hidden="true" />
 	</button>
 
 	{#if open}
@@ -113,8 +113,8 @@
 			role="presentation"
 			{onkeydown}
 		>
-			<div class="border-line flex items-center gap-2 border-b px-2.5 py-1.5">
-				<Search size={14} class="text-ink-subtle shrink-0" aria-hidden="true" />
+			<div class="flex items-center gap-2 border-b border-line px-2.5 py-1.5">
+				<Search size={14} class="shrink-0 text-ink-subtle" aria-hidden="true" />
 				<input
 					bind:this={input}
 					bind:value={query}
@@ -123,14 +123,19 @@
 					aria-label="Search {label.toLowerCase()}"
 					autocomplete="off"
 					spellcheck="false"
-					class="text-ink w-full bg-transparent text-sm outline-none"
+					class="w-full bg-transparent text-sm text-ink outline-none"
 				/>
 			</div>
 
 			{#if filtered.length === 0}
-				<p class="text-ink-subtle px-3 py-4 text-center text-xs">No match for "{query}"</p>
+				<p class="px-3 py-4 text-center text-xs text-ink-subtle">No match for "{query}"</p>
 			{:else}
-				<ul bind:this={list} role="listbox" aria-label={label} class="max-h-64 overflow-y-auto py-1">
+				<ul
+					bind:this={list}
+					role="listbox"
+					aria-label={label}
+					class="max-h-64 overflow-y-auto py-1"
+				>
 					{#each filtered as option, i (option.value)}
 						{@const isSelected = option.value === value}
 						<li>
@@ -143,7 +148,7 @@
 								onmousemove={() => (activeIndex = i)}
 								class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm
 									{i === active ? 'bg-surface-muted' : ''}
-									{isSelected ? 'text-ink font-medium' : 'text-ink-muted'}"
+									{isSelected ? 'font-medium text-ink' : 'text-ink-muted'}"
 							>
 								<span class="w-4 shrink-0">
 									{#if isSelected}
@@ -152,7 +157,7 @@
 								</span>
 								<span class="min-w-0 flex-1 truncate font-mono">{option.label}</span>
 								{#if option.count !== undefined}
-									<span class="text-ink-subtle shrink-0 text-xs tabular-nums">{option.count}</span>
+									<span class="shrink-0 text-xs text-ink-subtle tabular-nums">{option.count}</span>
 								{/if}
 							</button>
 						</li>

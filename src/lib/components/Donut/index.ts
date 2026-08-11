@@ -1,1 +1,1 @@
-export { default } from "./Donut.svelte";
+export { default } from './Donut.svelte';

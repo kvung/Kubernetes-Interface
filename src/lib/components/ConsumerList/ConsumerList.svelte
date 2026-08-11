@@ -102,9 +102,7 @@
 	{/if}
 
 	{#if consumers.length === 0}
-		<EmptyState variant="plain">
-			No workload in this namespace references this secret.
-		</EmptyState>
+		<EmptyState variant="plain">No workload in this namespace references this secret.</EmptyState>
 	{:else}
 		<ul class="divide-y divide-line">
 			{#each consumers as consumer (idOf(consumer))}

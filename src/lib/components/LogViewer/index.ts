@@ -1,1 +1,1 @@
-export { default } from "./LogViewer.svelte";
+export { default } from './LogViewer.svelte';

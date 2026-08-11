@@ -47,7 +47,7 @@
 	{/snippet}
 
 	<label class="block">
-		<span class="text-ink-muted text-sm">Name</span>
+		<span class="text-sm text-ink-muted">Name</span>
 		<input
 			bind:value={newName}
 			onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), submit())}
@@ -62,7 +62,7 @@
 		/>
 	</label>
 	{#if nameError}
-		<p class="text-danger mt-1.5 text-xs">{nameError}</p>
+		<p class="mt-1.5 text-xs text-danger">{nameError}</p>
 	{/if}
 
 	{#if failure}

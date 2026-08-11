@@ -25,7 +25,11 @@ function referencesIn(spec: V1PodSpec | undefined, secretName: string): SecretRe
 
 		for (const source of container.envFrom ?? []) {
 			if (source.secretRef?.name === secretName) {
-				refs.push({ via: 'envFrom', container: name, optional: source.secretRef.optional === true });
+				refs.push({
+					via: 'envFrom',
+					container: name,
+					optional: source.secretRef.optional === true
+				});
 			}
 		}
 
@@ -92,7 +96,9 @@ async function listWorkloads(
 		callK8s(ref, `list statefulsets in ${namespace}`, () =>
 			apps.listNamespacedStatefulSet({ namespace })
 		),
-		callK8s(ref, `list daemonsets in ${namespace}`, () => apps.listNamespacedDaemonSet({ namespace }))
+		callK8s(ref, `list daemonsets in ${namespace}`, () =>
+			apps.listNamespacedDaemonSet({ namespace })
+		)
 	]);
 
 	return [
@@ -174,7 +180,7 @@ export async function restartWorkload(
 			apps.patchNamespacedDaemonSet({ namespace, name, body }, options)
 		);
 	} else {
-		error(400, { message: `Cannot restart unsupported workload kind "${kind}".` });
+		error(400, { message: `Cannot restart unsupported workload kind "${String(kind)}".` });
 	}
 
 	return rolloutStatus(kind, namespace, name);
@@ -188,8 +194,7 @@ export async function rolloutStatus(
 	const clients = activeClients();
 	const workload = await readWorkload(clients, kind, namespace, name);
 
-	const restartedAt =
-		workload.spec?.template?.metadata?.annotations?.[RESTART_ANNOTATION] ?? null;
+	const restartedAt = workload.spec?.template?.metadata?.annotations?.[RESTART_ANNOTATION] ?? null;
 
 	const generation = workload.metadata?.generation ?? 0;
 	const observed = workload.status?.observedGeneration ?? 0;
@@ -215,7 +220,7 @@ export async function rolloutStatus(
 		};
 	}
 
-	const status = (workload as V1Deployment | V1StatefulSet).status as
+	const status = workload.status as
 		| {
 				replicas?: number;
 				updatedReplicas?: number;
@@ -225,6 +230,7 @@ export async function rolloutStatus(
 		  }
 		| undefined;
 
+	// oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- load-bearing: V1DaemonSetSpec has no `replicas`
 	const desired = (workload as V1Deployment | V1StatefulSet).spec?.replicas ?? 1;
 	const updated = status?.updatedReplicas ?? status?.currentReplicas ?? 0;
 	const ready = status?.readyReplicas ?? 0;

@@ -13,7 +13,7 @@
 	{#each NAV_SECTIONS as section (section.title)}
 		<div>
 			<h2
-				class="text-ink-subtle px-2 pb-1.5 text-xs font-semibold tracking-wider uppercase"
+				class="px-2 pb-1.5 text-xs font-semibold tracking-wider text-ink-subtle uppercase"
 				id="nav-{section.title.toLowerCase()}"
 			>
 				{section.title}
@@ -27,9 +27,9 @@
 							href={item.href}
 							onclick={onnavigate}
 							aria-current={active ? 'page' : undefined}
-							class="rounded-control flex items-center gap-2.5 px-2 py-1.5 text-sm transition
+							class="flex items-center gap-2.5 rounded-control px-2 py-1.5 text-sm transition
 								{active
-								? 'bg-surface-muted text-ink font-semibold'
+								? 'bg-surface-muted font-semibold text-ink'
 								: 'text-ink-muted hover:bg-surface-muted hover:text-ink'}"
 						>
 							<item.icon size={16} aria-hidden="true" />

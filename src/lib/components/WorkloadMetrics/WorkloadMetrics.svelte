@@ -26,7 +26,7 @@
 <section class="mb-6">
 	<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-sm font-semibold">Metrics</h2>
-		<label class="text-ink-muted flex items-center gap-2 text-sm">
+		<label class="flex items-center gap-2 text-sm text-ink-muted">
 			Range
 			<Select
 				bind:value={minutes}
@@ -46,7 +46,7 @@
 			{@const series = await query}
 
 			{#if series.length === 0}
-				<p class="text-ink-subtle px-4 py-6 text-center text-sm">
+				<p class="px-4 py-6 text-center text-sm text-ink-subtle">
 					No metrics returned. Prometheus is queried through the API server at
 					<span class="font-mono">monitoring/kube-prometheus-stack-prometheus:9090</span>; set
 					PROMETHEUS_NAMESPACE, PROMETHEUS_SERVICE or PROMETHEUS_PORT if yours differs.
@@ -60,11 +60,11 @@
 			{/if}
 
 			{#snippet pending()}
-				<p class="text-ink-subtle px-4 py-6 text-center text-sm">Loading metrics…</p>
+				<p class="px-4 py-6 text-center text-sm text-ink-subtle">Loading metrics…</p>
 			{/snippet}
 
 			{#snippet failed(error)}
-				<p class="text-ink-subtle px-4 py-6 text-center text-sm">
+				<p class="px-4 py-6 text-center text-sm text-ink-subtle">
 					Could not load metrics: {error instanceof Error ? error.message : 'unknown error'}
 				</p>
 			{/snippet}

@@ -47,7 +47,7 @@
 
 <div class="space-y-3">
 	{#each entries as entry, i (entry.key)}
-		<div class="rounded-control border-line bg-surface border p-3">
+		<div class="rounded-control border border-line bg-surface p-3">
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<div class="flex items-center gap-2">
 					<span class="font-mono text-sm font-semibold">{entry.key}</span>
@@ -56,7 +56,7 @@
 							binary
 						</Badge>
 					{/if}
-					<span class="text-ink-subtle text-xs">
+					<span class="text-xs text-ink-subtle">
 						{formatBytes(entry.kind === 'text' ? byteLength(entry.value) : entry.bytes)}
 					</span>
 				</div>
@@ -76,7 +76,7 @@
 			</div>
 
 			{#if entry.kind === 'binary'}
-				<p class="rounded-field bg-surface-muted text-ink-muted mt-2 px-3 py-2 text-xs">
+				<p class="mt-2 rounded-field bg-surface-muted px-3 py-2 text-xs text-ink-muted">
 					Binary value - preserved unchanged when you save. Edit it with
 					<span class="font-mono">kubectl</span> if you need to.
 				</p>
@@ -92,11 +92,10 @@
 							autocapitalize="off"
 							aria-label="Value for {entry.key}"
 							{@attach autoresize(() => entry.value)}
-							class="field block w-full resize-none py-2 pr-10 font-mono"
-						></textarea>
+							class="field block w-full resize-none py-2 pr-10 font-mono"></textarea>
 					{:else}
 						<div
-							class="field text-ink-subtle w-full py-2 pr-10 font-mono tracking-widest select-none"
+							class="field w-full py-2 pr-10 font-mono tracking-widest text-ink-subtle select-none"
 							aria-label="Value for {entry.key}, hidden"
 						>
 							{MASK}
@@ -109,7 +108,7 @@
 						title={shown ? 'Hide value' : 'Reveal value'}
 						aria-label="{shown ? 'Hide' : 'Reveal'} value for {entry.key}"
 						aria-pressed={shown}
-						class="text-ink-subtle hover:text-ink hover:bg-surface-muted absolute top-1.5 right-1.5 rounded p-1 transition"
+						class="absolute top-1.5 right-1.5 rounded p-1 text-ink-subtle transition hover:bg-surface-muted hover:text-ink"
 					>
 						{#if shown}
 							<EyeOff size={16} aria-hidden="true" />
@@ -127,7 +126,7 @@
 	{/if}
 
 	{#if !disabled}
-		<div class="rounded-control border-line-strong border border-dashed p-3">
+		<div class="rounded-control border border-dashed border-line-strong p-3">
 			<div class="flex flex-wrap items-center gap-2">
 				<input
 					bind:value={newKey}
@@ -140,7 +139,7 @@
 				<Button onclick={addKey} disabled={!newKey.trim() || !!newKeyError}>Add key</Button>
 			</div>
 			{#if newKeyError}
-				<p class="text-danger mt-1.5 text-xs">{newKeyError}</p>
+				<p class="mt-1.5 text-xs text-danger">{newKeyError}</p>
 			{/if}
 		</div>
 	{/if}

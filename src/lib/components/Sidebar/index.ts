@@ -1,1 +1,1 @@
-export { default } from "./Sidebar.svelte";
+export { default } from './Sidebar.svelte';

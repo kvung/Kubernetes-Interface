@@ -97,7 +97,7 @@
 	{/snippet}
 
 	{#snippet actions()}
-		<label class="text-ink-muted flex items-center gap-2 text-sm">
+		<label class="flex items-center gap-2 text-sm text-ink-muted">
 			<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
 			Auto-refresh every 5s
 		</label>
@@ -107,21 +107,21 @@
 		<td class="px-4 py-2">
 			<a
 				href="/daemonsets/{set.namespace}/{set.name}"
-				class="hover:text-accent font-mono text-sm font-medium"
+				class="font-mono text-sm font-medium hover:text-accent"
 			>
 				{set.name}
 			</a>
 		</td>
 		<td class="px-4 py-2">
-			<a href="/ns/{set.namespace}" class="hover:text-accent font-mono text-sm">{set.namespace}</a>
+			<a href="/ns/{set.namespace}" class="font-mono text-sm hover:text-accent">{set.namespace}</a>
 		</td>
 		<td class="px-4 py-2">
 			{#if set.images.length === 0}
-				<span class="text-ink-subtle text-xs">-</span>
+				<span class="text-xs text-ink-subtle">-</span>
 			{:else}
 				<div class="max-w-88 space-y-0.5">
 					{#each set.images as image (image)}
-						<div class="text-ink-muted truncate font-mono text-xs" title={image}>{image}</div>
+						<div class="truncate font-mono text-xs text-ink-muted" title={image}>{image}</div>
 					{/each}
 				</div>
 			{/if}
@@ -130,14 +130,14 @@
 			<Badge tone={BADGE_TONE[set.tone]}>{set.status}</Badge>
 		</td>
 		<td class="px-4 py-2 tabular-nums">
-			<span class={set.ready < set.desired ? 'text-danger font-semibold' : ''}>
+			<span class={set.ready < set.desired ? 'font-semibold text-danger' : ''}>
 				{set.ready}/{set.desired}
 			</span>
-			<span class="text-ink-subtle text-xs">nodes</span>
+			<span class="text-xs text-ink-subtle">nodes</span>
 		</td>
-		<td class="text-ink-muted px-4 py-2 tabular-nums">{set.updated}</td>
+		<td class="px-4 py-2 text-ink-muted tabular-nums">{set.updated}</td>
 		<td
-			class="text-ink-muted px-4 py-2 text-right tabular-nums"
+			class="px-4 py-2 text-right text-ink-muted tabular-nums"
 			title={set.createdAt?.toLocaleString() ?? ''}
 		>
 			{formatAge(set.createdAt)}

@@ -26,7 +26,7 @@ export const rolloutStatus = query(workloadRef, ({ kind, namespace, name }) =>
 export const restartWorkload = command(workloadRef, async ({ kind, namespace, name }) => {
 	const state = await workloads.restartWorkload(kind, namespace, name, new Date().toISOString());
 
-	await rolloutStatus({ kind, namespace, name }).set(state);
+	rolloutStatus({ kind, namespace, name }).set(state);
 
 	return state;
 });

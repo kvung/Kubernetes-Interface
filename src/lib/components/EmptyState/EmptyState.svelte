@@ -11,8 +11,8 @@
 </script>
 
 <p
-	class="text-ink-subtle text-center text-sm {variant === 'dashed'
-		? `rounded-panel border-line-strong border border-dashed ${compact ? 'p-6' : 'p-8'}`
+	class="text-center text-sm text-ink-subtle {variant === 'dashed'
+		? `rounded-panel border border-dashed border-line-strong ${compact ? 'p-6' : 'p-8'}`
 		: 'px-4 py-6'}"
 >
 	{@render children()}

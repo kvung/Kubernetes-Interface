@@ -78,7 +78,7 @@
 
 <div>
 	<div class="flex items-baseline justify-between gap-2">
-		<span class="text-ink-subtle text-xs">
+		<span class="text-xs text-ink-subtle">
 			{series.label}
 			<span class="opacity-70">({unitLabel})</span>
 		</span>
@@ -93,9 +93,9 @@
 							style="background: {COLORS[i % COLORS.length]}"
 							aria-hidden="true"
 						></span>
-						<span class="text-ink-subtle text-[11px]">{line.name}</span>
+						<span class="text-[11px] text-ink-subtle">{line.name}</span>
 					{/if}
-					<span class="text-ink font-mono text-sm font-semibold">
+					<span class="font-mono text-sm font-semibold text-ink">
 						{point ? format(point.value) : '-'}
 					</span>
 				</span>
@@ -124,11 +124,7 @@
 					{@const d = pathFor(line.points)}
 					{#if d}
 						{#if series.lines.length === 1}
-							<path
-								d="{d} L{width},{height} L0,{height} Z"
-								fill={COLORS[0]}
-								opacity="0.12"
-							/>
+							<path d="{d} L{width},{height} L0,{height} Z" fill={COLORS[0]} opacity="0.12" />
 						{/if}
 						<path
 							{d}
@@ -143,7 +139,7 @@
 
 			{#if hovered !== null}
 				<div
-					class="bg-line pointer-events-none absolute inset-y-0 w-px"
+					class="pointer-events-none absolute inset-y-0 w-px bg-line"
 					style="left: {leftPercent}%"
 				></div>
 
@@ -171,25 +167,25 @@
 									style="background: {COLORS[i % COLORS.length]}"
 									aria-hidden="true"
 								></span>
-								<span class="text-ink-subtle text-[11px]">{line.name}</span>
+								<span class="text-[11px] text-ink-subtle">{line.name}</span>
 							{/if}
-							<span class="text-ink ml-auto font-mono text-xs font-semibold">
+							<span class="ml-auto font-mono text-xs font-semibold text-ink">
 								{point ? format(point.value) : '-'}
 							</span>
 						</div>
 					{/each}
 					{#if stampAt}
-						<div class="text-ink-subtle mt-0.5 text-[11px]">{stamp(stampAt)}</div>
+						<div class="mt-0.5 text-[11px] text-ink-subtle">{stamp(stampAt)}</div>
 					{/if}
 				</div>
 			{/if}
 		</div>
 
-		<div class="text-ink-subtle mt-0.5 flex justify-between text-[11px]">
+		<div class="mt-0.5 flex justify-between text-[11px] text-ink-subtle">
 			<span>peak {format(max)}</span>
 			<span>{length} points</span>
 		</div>
 	{:else}
-		<p class="text-ink-subtle mt-2 text-xs">No data</p>
+		<p class="mt-2 text-xs text-ink-subtle">No data</p>
 	{/if}
 </div>

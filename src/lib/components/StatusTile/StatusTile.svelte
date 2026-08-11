@@ -19,5 +19,5 @@
 
 <div class="panel px-4 py-3 {count === 0 ? 'opacity-50' : ''}">
 	<div class="text-2xl font-semibold tabular-nums {ACCENT[tone]}">{count}</div>
-	<div class="text-ink-subtle text-xs">{label}</div>
+	<div class="text-xs text-ink-subtle">{label}</div>
 </div>

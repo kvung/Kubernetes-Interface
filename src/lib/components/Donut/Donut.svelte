@@ -61,9 +61,9 @@
 	</svg>
 
 	<div class="min-w-0">
-		<div class="text-ink text-sm font-medium">{label}</div>
+		<div class="text-sm font-medium text-ink">{label}</div>
 		{#if caption}
-			<div class="text-ink-subtle text-xs">{caption}</div>
+			<div class="text-xs text-ink-subtle">{caption}</div>
 		{/if}
 	</div>
 </div>

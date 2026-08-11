@@ -19,7 +19,7 @@
 		bind:value
 		{onchange}
 		aria-label={label}
-		class="field rounded-control w-full appearance-none pr-9"
+		class="field w-full appearance-none rounded-control pr-9"
 	>
 		{#each options as option (option.value)}
 			<option value={option.value}>{option.label}</option>
@@ -28,7 +28,7 @@
 
 	<ChevronDown
 		size={14}
-		class="text-ink-subtle pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
+		class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-subtle"
 		aria-hidden="true"
 	/>
 </div>

@@ -71,7 +71,7 @@
 	{/if}
 
 	<div class="flex flex-1">
-		<aside class="border-line bg-surface hidden w-56 shrink-0 border-r md:block">
+		<aside class="hidden w-56 shrink-0 border-r border-line bg-surface md:block">
 			<div class="sticky top-0">
 				<Sidebar />
 			</div>
@@ -81,18 +81,18 @@
 			<div class="fixed inset-0 z-30 md:hidden">
 				<button
 					type="button"
-					class="bg-scrim absolute inset-0"
+					class="absolute inset-0 bg-scrim"
 					aria-label="Close navigation"
 					onclick={() => (drawerOpen = false)}
 				></button>
-				<aside class="border-line bg-surface absolute inset-y-0 left-0 w-56 border-r shadow-lg">
+				<aside class="absolute inset-y-0 left-0 w-56 border-r border-line bg-surface shadow-lg">
 					<Sidebar onnavigate={() => (drawerOpen = false)} />
 				</aside>
 			</div>
 		{/if}
 
 		<div class="flex min-w-0 flex-1 flex-col">
-			<header class="border-line bg-surface border-b px-4 py-3">
+			<header class="border-b border-line bg-surface px-4 py-3">
 				<div class="mx-auto flex max-w-[110rem] flex-wrap items-center justify-between gap-3">
 					<div class="flex items-center gap-2">
 						<button
@@ -100,7 +100,7 @@
 							onclick={() => (drawerOpen = !drawerOpen)}
 							aria-label={drawerOpen ? 'Close navigation' : 'Open navigation'}
 							aria-expanded={drawerOpen}
-							class="text-ink-muted hover:bg-surface-muted hover:text-ink rounded p-1 transition md:hidden"
+							class="rounded p-1 text-ink-muted transition hover:bg-surface-muted hover:text-ink md:hidden"
 						>
 							{#if drawerOpen}
 								<X size={18} aria-hidden="true" />
@@ -109,7 +109,7 @@
 							{/if}
 						</button>
 
-						<a href="/" class="text-ink hover:text-accent text-sm font-semibold">
+						<a href="/" class="text-sm font-semibold text-ink hover:text-accent">
 							Kubernetes Interface
 						</a>
 					</div>
@@ -127,18 +127,18 @@
 					{@render children()}
 
 					{#snippet pending()}
-						<p class="text-ink-subtle py-12 text-center text-sm">Loading…</p>
+						<p class="py-12 text-center text-sm text-ink-subtle">Loading…</p>
 					{/snippet}
 
 					{#snippet failed(error, reset)}
 						{@const described = describeError(error)}
 						<div
-							class="rounded-panel border-line bg-surface mx-auto max-w-2xl border p-6"
+							class="mx-auto max-w-2xl rounded-panel border border-line bg-surface p-6"
 							role="alert"
 						>
-							<h2 class="text-danger text-base font-semibold">{described.message}</h2>
+							<h2 class="text-base font-semibold text-danger">{described.message}</h2>
 							{#if described.hint}
-								<p class="text-ink-muted mt-2 text-sm">{described.hint}</p>
+								<p class="mt-2 text-sm text-ink-muted">{described.hint}</p>
 							{/if}
 							<div class="mt-5 flex gap-2">
 								<Button variant="primary" onclick={reset}>Try again</Button>
@@ -151,9 +151,9 @@
 		</div>
 	</div>
 
-	<footer class="border-line bg-surface sticky bottom-0 z-10 border-t px-4 py-3">
+	<footer class="sticky bottom-0 z-10 border-t border-line bg-surface px-4 py-3">
 		<div
-			class="text-ink-subtle mx-auto flex max-w-[110rem] flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+			class="mx-auto flex max-w-[110rem] flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-subtle"
 		>
 			{#if active}
 				<span>

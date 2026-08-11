@@ -66,9 +66,9 @@
 >
 	{#snippet row(node)}
 		<td class="px-4 py-2">
-			<a href="/nodes/{node.name}" class="hover:text-accent font-mono font-medium">{node.name}</a>
+			<a href="/nodes/{node.name}" class="font-mono font-medium hover:text-accent">{node.name}</a>
 			{#if node.roles[0] !== '<none>'}
-				<div class="text-ink-subtle mt-0.5 text-xs">{node.roles.join(', ')}</div>
+				<div class="mt-0.5 text-xs text-ink-subtle">{node.roles.join(', ')}</div>
 			{/if}
 		</td>
 		<td class="px-4 py-2">
@@ -88,11 +88,11 @@
 		<td class="px-4 py-2">
 			<Badge tone={BADGE_TONE[node.tone]}>{node.status}</Badge>
 		</td>
-		<td class="text-ink-muted px-4 py-2 font-mono text-xs">{node.internalIP ?? '-'}</td>
-		<td class="text-ink-muted px-4 py-2 font-mono text-xs">{node.externalIP ?? '-'}</td>
-		<td class="text-ink-muted px-4 py-2 font-mono text-xs">{node.version}</td>
+		<td class="px-4 py-2 font-mono text-xs text-ink-muted">{node.internalIP ?? '-'}</td>
+		<td class="px-4 py-2 font-mono text-xs text-ink-muted">{node.externalIP ?? '-'}</td>
+		<td class="px-4 py-2 font-mono text-xs text-ink-muted">{node.version}</td>
 		<td
-			class="text-ink-muted px-4 py-2 text-right tabular-nums"
+			class="px-4 py-2 text-right text-ink-muted tabular-nums"
 			title={node.createdAt?.toLocaleString() ?? ''}
 		>
 			{formatAge(node.createdAt)}

@@ -132,7 +132,7 @@
 			<h1 class="font-mono text-xl font-semibold">{node.name}</h1>
 			<Badge tone={BADGE_TONE[node.tone]}>{node.status}</Badge>
 		</div>
-		<p class="text-ink-subtle mt-1 text-xs">
+		<p class="mt-1 text-xs text-ink-subtle">
 			{node.roles.join(', ')} · {node.version} · created {formatAge(node.createdAt)} ago
 		</p>
 	</div>
@@ -154,11 +154,11 @@
 	<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
 		<Card>
 			<div class="px-4 py-3">
-				<div class="text-ink-subtle text-xs">Uptime</div>
+				<div class="text-xs text-ink-subtle">Uptime</div>
 				<div class="mt-1 text-2xl font-semibold tabular-nums">
 					{node.readySince ? formatAge(node.readySince) : '-'}
 				</div>
-				<div class="text-ink-subtle mt-0.5 text-xs">
+				<div class="mt-0.5 text-xs text-ink-subtle">
 					{node.readySince ? 'ready since ' + node.readySince.toLocaleDateString() : 'not ready'}
 				</div>
 			</div>
@@ -166,11 +166,11 @@
 
 		<Card>
 			<div class="px-4 py-3">
-				<div class="text-ink-subtle text-xs">CPU</div>
+				<div class="text-xs text-ink-subtle">CPU</div>
 				<div class="mt-1 text-2xl font-semibold tabular-nums">
 					{formatCpu(node.cpu.capacity)}
 				</div>
-				<div class="text-ink-subtle mt-0.5 text-xs">
+				<div class="mt-0.5 text-xs text-ink-subtle">
 					{metrics ? formatCpu(cpuValue) + ' in use' : formatCpu(node.cpu.requested) + ' requested'}
 				</div>
 			</div>
@@ -178,11 +178,11 @@
 
 		<Card>
 			<div class="px-4 py-3">
-				<div class="text-ink-subtle text-xs">Memory</div>
+				<div class="text-xs text-ink-subtle">Memory</div>
 				<div class="mt-1 text-2xl font-semibold tabular-nums">
 					{formatMemory(node.memory.capacity)}
 				</div>
-				<div class="text-ink-subtle mt-0.5 text-xs">
+				<div class="mt-0.5 text-xs text-ink-subtle">
 					{metrics
 						? formatMemory(memValue) + ' in use'
 						: formatMemory(node.memory.requested) + ' requested'}
@@ -222,24 +222,24 @@
 		<h2 class="mb-3 text-sm font-semibold">Overview</h2>
 
 		<Card>
-			<dl class="divide-line divide-y">
+			<dl class="divide-y divide-line">
 				{#each overview as item (item.label)}
 					<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-						<dt class="text-ink-subtle text-sm">{item.label}</dt>
+						<dt class="text-sm text-ink-subtle">{item.label}</dt>
 						<dd class="min-w-0 font-mono text-sm break-all">{item.value}</dd>
 					</div>
 				{/each}
 
 				<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-					<dt class="text-ink-subtle text-sm">Labels</dt>
+					<dt class="text-sm text-ink-subtle">Labels</dt>
 					<dd class="min-w-0">
 						{#if labelPairs.length === 0}
-							<span class="text-ink-subtle font-mono text-sm">-</span>
+							<span class="font-mono text-sm text-ink-subtle">-</span>
 						{:else}
 							<div class="flex flex-wrap gap-1">
 								{#each labelPairs as [key, value] (key)}
 									<span
-										class="bg-surface-muted text-ink-muted text-badge rounded px-1.5 py-0.5 font-mono break-all"
+										class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-badge break-all text-ink-muted"
 									>
 										{key}: {value}
 									</span>
@@ -250,15 +250,15 @@
 				</div>
 
 				<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-					<dt class="text-ink-subtle text-sm">Annotations</dt>
+					<dt class="text-sm text-ink-subtle">Annotations</dt>
 					<dd class="min-w-0">
 						{#if annotationPairs.length === 0}
-							<span class="text-ink-subtle font-mono text-sm">-</span>
+							<span class="font-mono text-sm text-ink-subtle">-</span>
 						{:else}
 							<div class="flex flex-wrap gap-1">
 								{#each annotationPairs as [key, value] (key)}
 									<span
-										class="bg-surface-muted text-ink-muted text-badge rounded px-1.5 py-0.5 font-mono break-all"
+										class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-badge break-all text-ink-muted"
 										title="{key}: {value}"
 									>
 										{key}: {value}
@@ -270,15 +270,15 @@
 				</div>
 
 				<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-					<dt class="text-ink-subtle text-sm">Taints</dt>
+					<dt class="text-sm text-ink-subtle">Taints</dt>
 					<dd class="min-w-0">
 						{#if node.taints.length === 0}
-							<span class="text-ink-subtle font-mono text-sm">-</span>
+							<span class="font-mono text-sm text-ink-subtle">-</span>
 						{:else}
 							<div class="flex flex-wrap gap-1">
 								{#each node.taints as taint (taint.id)}
 									<span
-										class="bg-surface-muted text-ink-muted text-badge rounded px-1.5 py-0.5 font-mono"
+										class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-badge text-ink-muted"
 									>
 										{taint.key}{taint.value ? '=' + taint.value : ''}:{taint.effect}
 									</span>
@@ -318,10 +318,10 @@
 		<h2 class="mb-3 text-sm font-semibold">System info</h2>
 
 		<Card>
-			<dl class="divide-line divide-y">
+			<dl class="divide-y divide-line">
 				{#each system as item (item.label)}
 					<div class="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[14rem_1fr]">
-						<dt class="text-ink-subtle text-sm">{item.label}</dt>
+						<dt class="text-sm text-ink-subtle">{item.label}</dt>
 						<dd class="min-w-0 font-mono text-sm break-all">{item.value}</dd>
 					</div>
 				{/each}
@@ -331,7 +331,7 @@
 
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
-			Conditions <span class="text-ink-subtle font-normal">({node.conditions.length})</span>
+			Conditions <span class="font-normal text-ink-subtle">({node.conditions.length})</span>
 		</h2>
 
 		<DataTable
@@ -347,9 +347,9 @@
 					<Badge tone={condition.healthy ? 'green' : 'red'}>{condition.status}</Badge>
 				</td>
 				<td class="px-4 py-2 text-xs">{condition.reason ?? '-'}</td>
-				<td class="text-ink-muted px-4 py-2 text-xs">{condition.message ?? '-'}</td>
+				<td class="px-4 py-2 text-xs text-ink-muted">{condition.message ?? '-'}</td>
 				<td
-					class="text-ink-muted px-4 py-2 text-right tabular-nums"
+					class="px-4 py-2 text-right text-ink-muted tabular-nums"
 					title={condition.lastTransitionAt?.toLocaleString() ?? ''}
 				>
 					{formatAge(condition.lastTransitionAt)}
@@ -360,7 +360,7 @@
 
 	<section>
 		<h2 class="mb-3 text-sm font-semibold">
-			Pods <span class="text-ink-subtle font-normal">({pods.length})</span>
+			Pods <span class="font-normal text-ink-subtle">({pods.length})</span>
 		</h2>
 
 		<DataTable
@@ -374,24 +374,29 @@
 		>
 			{#snippet row(pod)}
 				<td class="px-4 py-2">
-					<a href="/pods/{pod.namespace}/{pod.name}" class="hover:text-accent font-mono font-medium">
+					<a
+						href="/pods/{pod.namespace}/{pod.name}"
+						class="font-mono font-medium hover:text-accent"
+					>
 						{pod.name}
 					</a>
-					<div class="text-ink-subtle mt-0.5 font-mono text-xs">{pod.namespace}</div>
+					<div class="mt-0.5 font-mono text-xs text-ink-subtle">{pod.namespace}</div>
 				</td>
 				<td class="px-4 py-2">
-					<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}>{pod.status}</Badge>
+					<Badge tone={BADGE_TONE[pod.tone]} title={describePodStatus(pod.status)}
+						>{pod.status}</Badge
+					>
 				</td>
 				<td class="px-4 py-2 tabular-nums">
-					<span class={pod.readyCount < pod.totalContainers ? 'text-danger font-semibold' : ''}>
+					<span class={pod.readyCount < pod.totalContainers ? 'font-semibold text-danger' : ''}>
 						{pod.readyCount}/{pod.totalContainers}
 					</span>
 				</td>
 				<td class="px-4 py-2 tabular-nums">
 					<span class={pod.restarts > 0 ? 'text-ink' : 'text-ink-subtle'}>{pod.restarts}</span>
 				</td>
-				<td class="text-ink-muted px-4 py-2 font-mono text-xs">{pod.podIP ?? '-'}</td>
-				<td class="text-ink-muted px-4 py-2 text-right tabular-nums">
+				<td class="px-4 py-2 font-mono text-xs text-ink-muted">{pod.podIP ?? '-'}</td>
+				<td class="px-4 py-2 text-right text-ink-muted tabular-nums">
 					{formatAge(pod.createdAt)}
 				</td>
 			{/snippet}

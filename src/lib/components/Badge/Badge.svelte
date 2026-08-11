@@ -21,7 +21,7 @@
 
 <span
 	{title}
-	class="text-badge rounded px-1.5 py-0.5 font-semibold {TONE[tone]} {caps ? 'uppercase' : ''}"
+	class="rounded px-1.5 py-0.5 text-badge font-semibold {TONE[tone]} {caps ? 'uppercase' : ''}"
 >
 	{@render children()}
 </span>

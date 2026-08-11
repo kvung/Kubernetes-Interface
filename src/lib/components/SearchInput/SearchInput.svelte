@@ -7,13 +7,7 @@
 		label: string;
 	};
 
-	let {
-		value = $bindable(),
-		placeholder,
-		label,
-		class: extra = 'w-64',
-		...rest
-	}: Props = $props();
+	let { value = $bindable(), placeholder, label, class: extra = 'w-64', ...rest }: Props = $props();
 </script>
 
 <input

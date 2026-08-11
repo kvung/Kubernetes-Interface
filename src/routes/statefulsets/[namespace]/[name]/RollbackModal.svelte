@@ -39,7 +39,7 @@
 		{/if}
 	{/snippet}
 
-	<dl class="divide-line divide-y text-sm">
+	<dl class="divide-y divide-line text-sm">
 		<div class="grid gap-x-4 py-2 sm:grid-cols-[8rem_1fr]">
 			<dt class="text-ink-subtle">From</dt>
 			<dd class="font-mono break-all">{currentImages.join(', ') || '-'}</dd>
@@ -56,7 +56,7 @@
 		is. If that data is not readable by revision #{target.revision}, the pods will fail to start.
 	</Alert>
 
-	<p class="text-ink-muted mt-3 text-sm">
+	<p class="mt-3 text-sm text-ink-muted">
 		Pods are replaced one at a time in reverse ordinal order, waiting for each to become ready.
 	</p>
 

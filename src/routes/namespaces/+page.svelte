@@ -56,12 +56,15 @@
 	rows={namespaces}
 	rowKey={(ns) => ns.name}
 	noun="namespaces"
-	search={(ns) => `${ns.name} ${Object.entries(ns.labels).map(([k, v]) => `${k}: ${v}`).join(' ')}`}
+	search={(ns) =>
+		`${ns.name} ${Object.entries(ns.labels)
+			.map(([k, v]) => `${k}: ${v}`)
+			.join(' ')}`}
 	defaultSort={{ key: 'name' }}
 >
 	{#snippet row(ns)}
 		<td class="px-4 py-2">
-			<a href="/ns/{ns.name}" class="hover:text-accent font-mono font-medium">{ns.name}</a>
+			<a href="/ns/{ns.name}" class="font-mono font-medium hover:text-accent">{ns.name}</a>
 		</td>
 		<td class="px-4 py-2">
 			{#if ns.phase === 'Terminating'}
@@ -72,12 +75,12 @@
 		</td>
 		<td class="px-4 py-2">
 			{#if labelPairs(ns).length === 0}
-				<span class="text-ink-subtle text-xs">-</span>
+				<span class="text-xs text-ink-subtle">-</span>
 			{:else}
 				<div class="flex flex-wrap gap-1">
 					{#each labelPairs(ns) as [key, value] (key)}
 						<span
-							class="rounded bg-surface-muted text-ink-muted px-1.5 py-0.5 font-mono text-badge"
+							class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-badge text-ink-muted"
 							title="{key}: {value}"
 						>
 							{key}: {value}
@@ -87,7 +90,7 @@
 			{/if}
 		</td>
 		<td
-			class="text-ink-muted px-4 py-2 text-right tabular-nums"
+			class="px-4 py-2 text-right text-ink-muted tabular-nums"
 			title={ns.createdAt?.toLocaleString() ?? ''}
 		>
 			{formatAge(ns.createdAt)}

@@ -13,7 +13,7 @@
 <section class="panel {extra}">
 	{#if header}
 		<header
-			class="border-line flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
+			class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3"
 		>
 			{@render header()}
 		</header>

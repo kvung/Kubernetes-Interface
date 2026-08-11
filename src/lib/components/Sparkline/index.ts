@@ -1,1 +1,1 @@
-export { default } from "./Sparkline.svelte";
+export { default } from './Sparkline.svelte';

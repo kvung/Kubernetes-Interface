@@ -51,7 +51,7 @@
 		{/if}
 	{/snippet}
 
-	<dl class="divide-line divide-y text-sm">
+	<dl class="divide-y divide-line text-sm">
 		<div class="grid gap-x-4 py-2 sm:grid-cols-[8rem_1fr]">
 			<dt class="text-ink-subtle">From</dt>
 			<dd class="font-mono break-all">{currentImages.join(', ') || '-'}</dd>
@@ -62,7 +62,7 @@
 		</div>
 	</dl>
 
-	<p class="text-ink-muted mt-3 text-sm">
+	<p class="mt-3 text-sm text-ink-muted">
 		The pod is replaced on all {desired} matching {desired === 1 ? 'node' : 'nodes'}, at most
 		{maxUnavailable ?? '1'} at a time.
 	</p>
