@@ -2,7 +2,7 @@ import { PatchStrategy, setHeaderOptions } from '@kubernetes/client-node';
 import type { V1ControllerRevision, V1StatefulSet } from '@kubernetes/client-node';
 import { error } from '@sveltejs/kit';
 import { activeClients, callK8s } from './kube';
-import { describeContainers } from './containers';
+import { containerImages, describeContainers } from './containers';
 import { listEventsFor, listPodsBySelector } from './pods';
 import type {
 	ControllerRevisionInfo,
@@ -47,7 +47,7 @@ function summarise(set: V1StatefulSet): StatefulSetInfo {
 		current: status?.currentReplicas ?? 0,
 		updated: status?.updatedReplicas ?? 0,
 		available: status?.availableReplicas ?? 0,
-		images: (set.spec?.template?.spec?.containers ?? []).map((c) => c.image ?? '').filter(Boolean),
+		images: containerImages(set.spec?.template?.spec?.containers),
 		serviceName: set.spec?.serviceName ?? null,
 		updateStrategy: set.spec?.updateStrategy?.type ?? 'RollingUpdate',
 		createdAt: set.metadata?.creationTimestamp ? new Date(set.metadata.creationTimestamp) : null
@@ -64,7 +64,7 @@ function revisionImages(revision: V1ControllerRevision): string[] {
 			{ spec?: { template?: { spec?: { containers?: Array<{ image?: string }> } } } } | undefined
 	)?.spec?.template?.spec?.containers;
 
-	return (containers ?? []).map((c) => c.image ?? '').filter(Boolean);
+	return containerImages(containers);
 }
 
 export async function listStatefulSets(namespace?: string): Promise<StatefulSetInfo[]> {

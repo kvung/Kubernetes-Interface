@@ -525,7 +525,7 @@
 					{#if revision.images.length === 0}
 						<span class="text-xs text-ink-subtle">-</span>
 					{:else}
-						{#each revision.images as image (image)}
+						{#each revision.images as image}
 							<div class="truncate font-mono text-xs" title={image}>{image}</div>
 						{/each}
 					{/if}

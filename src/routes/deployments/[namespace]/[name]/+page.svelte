@@ -505,7 +505,7 @@
 					<div class="mt-0.5 font-mono text-xs text-ink-subtle">{revision.name}</div>
 				</td>
 				<td class="max-w-88 px-4 py-2 text-ink-muted">
-					{#each revision.images as image (image)}
+					{#each revision.images as image}
 						<div class="truncate font-mono text-xs" title={image}>{image}</div>
 					{/each}
 				</td>

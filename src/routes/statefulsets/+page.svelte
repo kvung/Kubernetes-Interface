@@ -113,7 +113,7 @@
 				<span class="text-xs text-ink-subtle">-</span>
 			{:else}
 				<div class="max-w-88 space-y-0.5">
-					{#each set.images as image (image)}
+					{#each set.images as image}
 						<div class="truncate font-mono text-xs text-ink-muted" title={image}>{image}</div>
 					{/each}
 				</div>

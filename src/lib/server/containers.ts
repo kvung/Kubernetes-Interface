@@ -60,3 +60,8 @@ export function describeContainers(spec: V1PodSpec | undefined): ContainerSpec[]
 		...(spec?.containers ?? []).map((c) => describeContainer(c, false))
 	];
 }
+
+/** Distinct images across a pod template's containers - sidecars often share one image. */
+export function containerImages(containers: Array<{ image?: string }> | undefined): string[] {
+	return [...new Set((containers ?? []).map((c) => c.image ?? '').filter(Boolean))];
+}

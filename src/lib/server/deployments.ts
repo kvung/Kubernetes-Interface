@@ -2,7 +2,7 @@ import { PatchStrategy, setHeaderOptions } from '@kubernetes/client-node';
 import type { V1Deployment } from '@kubernetes/client-node';
 import { error } from '@sveltejs/kit';
 import { activeClients, callK8s } from './kube';
-import { describeContainers } from './containers';
+import { containerImages, describeContainers } from './containers';
 import { listEventsFor, listPodsBySelector } from './pods';
 import type {
 	DeploymentDetail,
@@ -65,9 +65,7 @@ function summarise(deployment: V1Deployment): DeploymentInfo {
 		ready,
 		updated,
 		available,
-		images: (deployment.spec?.template?.spec?.containers ?? [])
-			.map((c) => c.image ?? '')
-			.filter(Boolean),
+		images: containerImages(deployment.spec?.template?.spec?.containers),
 		strategy: deployment.spec?.strategy?.type ?? 'RollingUpdate',
 		lastRolloutAt: lastRollout ? new Date(lastRollout) : null,
 		createdAt: deployment.metadata?.creationTimestamp
@@ -102,9 +100,7 @@ export async function getDeployment(namespace: string, name: string): Promise<De
 				id: rs.metadata?.uid ?? rs.metadata?.name ?? '',
 				revision: Number(revision ?? 0),
 				name: rs.metadata?.name ?? '(unnamed)',
-				images: (rs.spec?.template?.spec?.containers ?? [])
-					.map((c) => c.image ?? '')
-					.filter(Boolean),
+				images: containerImages(rs.spec?.template?.spec?.containers),
 				desired: rs.spec?.replicas ?? 0,
 				ready: rs.status?.readyReplicas ?? 0,
 				createdAt: rs.metadata?.creationTimestamp ? new Date(rs.metadata.creationTimestamp) : null,
