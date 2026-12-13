@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Badge, Button, Card, DataTable, EmptyState } from '$components';
+	import { Badge, Button, Card, DataTable, EmptyState, RefreshAlert } from '$components';
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
 	import { getPod, listPodEvents } from '$remote';
-	import { describePodStatus, formatAge, startQueries } from '$utils';
+	import { createRefresher, describePodStatus, formatAge, startQueries } from '$utils';
 	import type { ContainerInfo, ResourceEvent, StatusTone, TolerationInfo } from '$lib/types';
 
 	const namespace = $derived(page.params.namespace!);
@@ -24,16 +24,7 @@
 	const pod = $derived(data.pod);
 	const events = $derived(data.events);
 
-	let live = $state(true);
-
-	$effect(() => {
-		if (!live) return;
-		const timer = setInterval(() => {
-			podQuery.refresh();
-			eventsQuery.refresh();
-		}, 5000);
-		return () => clearInterval(timer);
-	});
+	const refresher = createRefresher(() => [podQuery, eventsQuery], { live: true });
 
 	const BADGE_TONE: Record<StatusTone, 'green' | 'amber' | 'red' | 'neutral'> = {
 		ok: 'green',
@@ -108,22 +99,16 @@
 
 	<div class="flex items-center gap-3">
 		<label class="flex items-center gap-2 text-sm text-ink-muted">
-			<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
+			<input type="checkbox" bind:checked={refresher.live} class="accent-accent-solid" />
 			Auto-refresh
 		</label>
-		<Button
-			size="sm"
-			onclick={() => {
-				podQuery.refresh();
-				eventsQuery.refresh();
-			}}
-			title="Refresh now"
-			aria-label="Refresh pod"
-		>
+		<Button size="sm" onclick={refresher.refresh} title="Refresh now" aria-label="Refresh pod">
 			<RefreshCw size={16} aria-hidden="true" />
 		</Button>
 	</div>
 </div>
+
+<RefreshAlert failure={refresher.failure} />
 
 <div class="max-w-5xl space-y-6">
 	<section>

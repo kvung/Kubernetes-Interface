@@ -1,14 +1,16 @@
 <script lang="ts">
-	import { Alert, Badge, Button, DataTable, EmptyState, Meter } from '$components';
+	import { Alert, Badge, Button, DataTable, EmptyState, Meter, RefreshAlert } from '$components';
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
 	import { listNodes } from '$remote';
-	import { formatAge, formatCpu, formatMemory } from '$utils';
+	import { createRefresher, formatAge, formatCpu, formatMemory } from '$utils';
 	import type { NodeInfo, StatusTone } from '$lib/types';
 
 	const nodesQuery = $derived(listNodes());
 	const data = $derived(await nodesQuery);
 	const nodes = $derived(data.nodes);
+
+	const refresher = createRefresher(() => [nodesQuery]);
 
 	const BADGE_TONE: Record<StatusTone, 'green' | 'amber' | 'red' | 'neutral'> = {
 		ok: 'green',
@@ -42,10 +44,12 @@
 
 <div class="mb-5 flex flex-wrap items-baseline justify-between gap-3">
 	<h1 class="text-xl font-semibold">Nodes</h1>
-	<Button size="sm" onclick={() => nodesQuery.refresh()} title="Refresh" aria-label="Refresh nodes">
+	<Button size="sm" onclick={refresher.refresh} title="Refresh" aria-label="Refresh nodes">
 		<RefreshCw size={16} aria-hidden="true" />
 	</Button>
 </div>
+
+<RefreshAlert failure={refresher.failure} />
 
 {#if !data.metricsAvailable}
 	<div class="mb-4">

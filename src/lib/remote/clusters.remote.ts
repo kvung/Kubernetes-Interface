@@ -26,7 +26,5 @@ export const setContext = command(v.string(), async (id) => {
 		maxAge: 60 * 60 * 24 * 30
 	});
 
-	await listContexts().refresh();
-
 	return target;
 });

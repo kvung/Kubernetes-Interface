@@ -24,5 +24,6 @@ export { default as ConfirmDestructive } from './ConfirmDestructive/ConfirmDestr
 export { default as ConfirmDiff } from './ConfirmDiff/ConfirmDiff.svelte';
 export { default as ConsumerList } from './ConsumerList/ConsumerList.svelte';
 export { default as ContextSwitcher } from './ContextSwitcher/ContextSwitcher.svelte';
+export { default as RefreshAlert } from './RefreshAlert/RefreshAlert.svelte';
 export { default as RolloutStatus } from './RolloutStatus/RolloutStatus.svelte';
 export { default as SecretEditor } from './SecretEditor/SecretEditor.svelte';

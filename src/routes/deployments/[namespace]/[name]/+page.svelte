@@ -8,6 +8,7 @@
 		DataTable,
 		EmptyState,
 		LogViewer,
+		RefreshAlert,
 		WorkloadMetrics
 	} from '$components';
 	import type { TableColumn } from '$components';
@@ -22,7 +23,13 @@
 		restartDeployment,
 		rollbackDeployment
 	} from '$remote';
-	import { describeDeploymentStatus, describePodStatus, formatAge, startQueries } from '$utils';
+	import {
+		createRefresher,
+		describeDeploymentStatus,
+		describePodStatus,
+		formatAge,
+		startQueries
+	} from '$utils';
 	import type {
 		ContainerSpec,
 		DeploymentCondition,
@@ -58,23 +65,7 @@
 	const pods = $derived(data.pods);
 	const events = $derived(data.events);
 
-	let live = $state(false);
-
-	$effect(() => {
-		if (!live) return;
-		const timer = setInterval(() => {
-			deploymentQuery.refresh();
-			podsQuery.refresh();
-			eventsQuery.refresh();
-		}, 5000);
-		return () => clearInterval(timer);
-	});
-
-	function refreshAll() {
-		deploymentQuery.refresh();
-		podsQuery.refresh();
-		eventsQuery.refresh();
-	}
+	const refresher = createRefresher(() => [deploymentQuery, podsQuery, eventsQuery]);
 
 	const BADGE_TONE: Record<StatusTone, 'green' | 'amber' | 'red' | 'neutral'> = {
 		ok: 'green',
@@ -257,14 +248,16 @@
 		<Button size="sm" tone="danger" onclick={() => (confirmRestart = true)}>Restart</Button>
 
 		<label class="ml-2 flex items-center gap-2 text-sm text-ink-muted">
-			<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
+			<input type="checkbox" bind:checked={refresher.live} class="accent-accent-solid" />
 			Auto-refresh
 		</label>
-		<Button size="sm" onclick={refreshAll} title="Refresh" aria-label="Refresh deployment">
+		<Button size="sm" onclick={refresher.refresh} title="Refresh" aria-label="Refresh deployment">
 			<RefreshCw size={16} aria-hidden="true" />
 		</Button>
 	</div>
 </div>
+
+<RefreshAlert failure={refresher.failure} />
 
 {#if actionFailure}
 	<div class="mb-4"><Alert>{actionFailure}</Alert></div>

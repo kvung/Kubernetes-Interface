@@ -1,22 +1,24 @@
 <script lang="ts">
-	import { Badge, Button, DataTable, EmptyState, FilterSelect, StatusTile } from '$components';
+	import {
+		Badge,
+		Button,
+		DataTable,
+		EmptyState,
+		FilterSelect,
+		RefreshAlert,
+		StatusTile
+	} from '$components';
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
 	import { listDeployments } from '$remote';
-	import { describeDeploymentStatus, formatAge } from '$utils';
+	import { createRefresher, describeDeploymentStatus, formatAge } from '$utils';
 	import type { DeploymentInfo, StatusTone } from '$lib/types';
 
 	const query = $derived(listDeployments());
 	const all = $derived(await query);
 
 	let namespace = $state('');
-	let live = $state(false);
-
-	$effect(() => {
-		if (!live) return;
-		const timer = setInterval(() => query.refresh(), 5000);
-		return () => clearInterval(timer);
-	});
+	const refresher = createRefresher(() => [query]);
 
 	const namespaceOptions = $derived.by(() => {
 		const counts = new Map<string, number>();
@@ -89,15 +91,12 @@
 
 <div class="mb-5 flex flex-wrap items-baseline justify-between gap-3">
 	<h1 class="text-xl font-semibold">Deployments</h1>
-	<Button
-		size="sm"
-		onclick={() => query.refresh()}
-		title="Refresh"
-		aria-label="Refresh deployments"
-	>
+	<Button size="sm" onclick={refresher.refresh} title="Refresh" aria-label="Refresh deployments">
 		<RefreshCw size={16} aria-hidden="true" />
 	</Button>
 </div>
+
+<RefreshAlert failure={refresher.failure} />
 
 <div class="mb-4 grid grid-cols-4 gap-2">
 	<StatusTile label="Available" count={counts.ok} tone="ok" />
@@ -126,7 +125,7 @@
 
 	{#snippet actions()}
 		<label class="flex items-center gap-2 text-sm text-ink-muted">
-			<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
+			<input type="checkbox" bind:checked={refresher.live} class="accent-accent-solid" />
 			Auto-refresh every 5s
 		</label>
 	{/snippet}

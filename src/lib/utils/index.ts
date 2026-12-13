@@ -13,6 +13,8 @@ export {
 } from './quantity';
 export { describeError } from './errors';
 export { startQueries } from './queries';
+export { createRefresher } from './refresher.svelte';
+export type { Refresher } from './refresher.svelte';
 export type { DescribedError } from './errors';
 export { describeDeploymentStatus, describePodStatus } from './status';
 export type { StatusLabel } from './status';

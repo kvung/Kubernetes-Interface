@@ -1,9 +1,17 @@
 <script lang="ts">
-	import { Badge, Button, DataTable, EmptyState, FilterSelect, StatCard } from '$components';
+	import {
+		Badge,
+		Button,
+		DataTable,
+		EmptyState,
+		FilterSelect,
+		RefreshAlert,
+		StatCard
+	} from '$components';
 	import type { TableColumn } from '$components';
 	import { Box, Boxes, Cpu, Database, Layers, RefreshCw, Server, TriangleAlert } from '$icons';
 	import { clusterOverview, listClusterEvents } from '$remote';
-	import { formatAge, startQueries } from '$utils';
+	import { createRefresher, formatAge, startQueries } from '$utils';
 	import type { ClusterEvent } from '$lib/types';
 
 	const queries = $derived(
@@ -24,18 +32,7 @@
 	const overview = $derived(data.overview);
 	const events = $derived(data.events);
 
-	let live = $state(false);
-
-	$effect(() => {
-		if (!live) return;
-		const timer = setInterval(refreshAll, 5000);
-		return () => clearInterval(timer);
-	});
-
-	function refreshAll() {
-		overviewQuery.refresh();
-		eventsQuery.refresh();
-	}
+	const refresher = createRefresher(() => [overviewQuery, eventsQuery]);
 
 	let type = $state('Warning');
 	let namespace = $state('');
@@ -91,10 +88,12 @@
 
 <div class="mb-5 flex flex-wrap items-baseline justify-between gap-3">
 	<h1 class="text-xl font-semibold">Dashboard</h1>
-	<Button size="sm" onclick={refreshAll} title="Refresh" aria-label="Refresh">
+	<Button size="sm" onclick={refresher.refresh} title="Refresh" aria-label="Refresh">
 		<RefreshCw size={16} aria-hidden="true" />
 	</Button>
 </div>
+
+<RefreshAlert failure={refresher.failure} />
 
 <div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-7">
 	<StatCard
@@ -187,7 +186,7 @@
 
 		{#snippet actions()}
 			<label class="flex items-center gap-2 text-sm text-ink-muted">
-				<input type="checkbox" bind:checked={live} class="accent-accent-solid" />
+				<input type="checkbox" bind:checked={refresher.live} class="accent-accent-solid" />
 				Auto-refresh every 5s
 			</label>
 		{/snippet}

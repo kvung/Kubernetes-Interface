@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { rolloutStatus } from '$remote';
+	import { createRefresher } from '$utils';
 	import type { RolloutState, WorkloadKind } from '$lib/types';
 
 	type Props = {
@@ -14,11 +15,10 @@
 	const status = $derived(rolloutStatus({ kind, namespace, name }));
 	const state = $derived(status.current as RolloutState | undefined);
 
-	$effect(() => {
-		if (!watching || state?.rolling === false) return;
+	const refresher = createRefresher(() => [status], { intervalMs: 2000 });
 
-		const timer = setInterval(() => status.refresh(), 2000);
-		return () => clearInterval(timer);
+	$effect(() => {
+		refresher.live = watching && state?.rolling !== false;
 	});
 </script>
 

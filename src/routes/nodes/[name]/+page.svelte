@@ -1,10 +1,26 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Badge, Button, Card, DataTable, Donut, EmptyState, Meter } from '$components';
+	import {
+		Badge,
+		Button,
+		Card,
+		DataTable,
+		Donut,
+		EmptyState,
+		Meter,
+		RefreshAlert
+	} from '$components';
 	import type { TableColumn } from '$components';
 	import { RefreshCw } from '$icons';
 	import { getNode, listPods } from '$remote';
-	import { describePodStatus, formatAge, formatCpu, formatMemory, startQueries } from '$utils';
+	import {
+		createRefresher,
+		describePodStatus,
+		formatAge,
+		formatCpu,
+		formatMemory,
+		startQueries
+	} from '$utils';
 	import type { NodeCondition, PodInfo, StatusTone } from '$lib/types';
 
 	const name = $derived(page.params.name!);
@@ -17,6 +33,8 @@
 
 	const node = $derived(data.node);
 	const pods = $derived(data.pods.filter((p) => p.node === name));
+
+	const refresher = createRefresher(() => [nodeQuery, podsQuery]);
 
 	const BADGE_TONE: Record<StatusTone, 'green' | 'amber' | 'red' | 'neutral'> = {
 		ok: 'green',
@@ -137,18 +155,12 @@
 		</p>
 	</div>
 
-	<Button
-		size="sm"
-		onclick={() => {
-			nodeQuery.refresh();
-			podsQuery.refresh();
-		}}
-		title="Refresh"
-		aria-label="Refresh node"
-	>
+	<Button size="sm" onclick={refresher.refresh} title="Refresh" aria-label="Refresh node">
 		<RefreshCw size={16} aria-hidden="true" />
 	</Button>
 </div>
+
+<RefreshAlert failure={refresher.failure} />
 
 <div class="space-y-6">
 	<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">

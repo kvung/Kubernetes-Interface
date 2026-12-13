@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
-	import { listContexts, setContext } from '$remote';
+	import { setContext } from '$remote';
 	import type { ContextList } from '$lib/types';
 
 	let { contexts, activeId }: ContextList = $props();
@@ -13,11 +12,10 @@
 		switching = true;
 		failure = null;
 		try {
-			await setContext(id).updates(listContexts());
-			await invalidateAll();
+			await setContext(id);
+			location.reload();
 		} catch (err) {
 			failure = err instanceof Error ? err.message : 'Could not switch environment.';
-		} finally {
 			switching = false;
 		}
 	}
@@ -28,6 +26,7 @@
 		class="flex rounded-control border border-line-strong bg-surface p-0.5"
 		role="group"
 		aria-label="Environment"
+		aria-busy={switching ? 'true' : undefined}
 	>
 		{#each contexts as context (context.id)}
 			{@const isActive = context.id === activeId}
@@ -49,7 +48,9 @@
 		{/each}
 	</div>
 
-	{#if failure}
+	{#if switching}
+		<span class="text-xs font-medium text-ink-subtle">Switching…</span>
+	{:else if failure}
 		<span class="text-xs font-medium text-danger">{failure}</span>
 	{/if}
 </div>
